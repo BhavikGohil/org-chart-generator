@@ -1,11 +1,15 @@
-import { EmployeeTreeNode } from "@/src/types/employee";
-import type { Node, Edge } from "reactflow";
+import { EmployeeNodeData, EmployeeTreeNode } from "@/src/types/employee";
+
+import type { Edge, Node } from "reactflow";
 
 export const treeToFlow = (
   roots: EmployeeTreeNode[],
   searchTerm = "",
+  collapsedNodes: string[] = [],
+  onToggle?: (nodeId: string) => void,
 ) => {
-  const nodes: Node[] = [];
+  const nodes: Node<EmployeeNodeData>[] = [];
+
   const edges: Edge[] = [];
 
   const traverse = (
@@ -24,16 +28,23 @@ export const treeToFlow = (
       },
 
       data: {
+        id: node.id,
+
         name: node.name,
+
         title: node.title,
+
+        department: node.department,
 
         isSelected:
           searchTerm.length > 0 &&
-          node.name
-            .toLowerCase()
-            .includes(
-              searchTerm.toLowerCase(),
-            ),
+          node.name.toLowerCase().includes(searchTerm.toLowerCase()),
+
+        hasChildren: node.children.length > 0,
+
+        collapsed: collapsedNodes.includes(node.id),
+
+        onToggle,
       },
     });
 
@@ -44,21 +55,17 @@ export const treeToFlow = (
         source: String(parentId),
 
         target: String(node.id),
+
+        type: "orgChart",
       });
     }
 
-    node.children.forEach((child) =>
-      traverse(
-        child,
-        level + 1,
-        node.id,
-      ),
-    );
+    if (!collapsedNodes.includes(node.id)) {
+      node.children.forEach((child) => traverse(child, level + 1, node.id));
+    }
   };
 
-  roots.forEach((root) =>
-    traverse(root, 0),
-  );
+  roots.forEach((root) => traverse(root, 0));
 
   return {
     nodes,

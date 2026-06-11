@@ -1,4 +1,4 @@
-import { Employee, ExcelEmployeeRow, } from "@/src/types/employee";
+import { Employee, ExcelEmployeeRow } from "@/src/types/employee";
 import * as XLSX from "xlsx";
 
 export const parseExcel = (file: File): Promise<Employee[]> => {
@@ -30,6 +30,7 @@ export const parseExcel = (file: File): Promise<Employee[]> => {
 
           masterShape: row.Master_Shape ?? "",
           level: Number(row.Level ?? 0),
+          department: String(row.Department ?? ""),
         }));
 
         console.log(jsonData[0]);

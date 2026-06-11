@@ -128,3 +128,77 @@
     @apply font-sans;
   }
 }
+
+#org-chart-container {
+  width: max-content;
+  min-width: 100%;
+  background: #ffffff;
+  padding: 24px;
+  font-family: Inter, system-ui, sans-serif;
+  color: #111;
+}
+@page {
+  size: A4 landscape;
+  margin: 12mm;
+}
+
+.page-break {
+  page-break-after: always;
+  break-after: page;
+}
+
+.no-break {
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+.react-flow__node {
+  border-radius: 10px;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  box-shadow: none; /* IMPORTANT: shadows can distort PDF */
+  break-inside: avoid;
+}
+.react-flow__edge-path {
+  stroke: #94a3b8;
+  stroke-width: 1.5;
+}
+
+@media print {
+  body {
+    background: white !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  #org-chart-container {
+    box-shadow: none !important;
+    transform: none !important;
+  }
+}
+
+.pdf-header-space {
+  height: 20mm;
+}
+
+.pdf-footer-space {
+  height: 20mm;
+}
+
+.org-level {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  margin-bottom: 60px;
+  break-inside: avoid;
+}
+
+.export-mode * {
+  animation: none !important;
+  transition: none !important;
+}
+
+.export-mode {
+  background: #fff !important;
+}

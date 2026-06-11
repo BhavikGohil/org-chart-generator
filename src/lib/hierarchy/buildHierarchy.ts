@@ -10,15 +10,16 @@ export const buildHierarchy = (
 
   const roots: EmployeeTreeNode[] = [];
 
-  employees.forEach((employee) => {
-    nodeMap.set(employee.name, {
-      id: employee.uniqueId,
-      name: employee.name,
-      title: employee.title,
-      masterShape: employee.masterShape,
-      children: [],
-    });
+employees.forEach((employee) => {
+  nodeMap.set(employee.name, {
+    id: employee.uniqueId,
+    name: employee.name,
+    title: employee.title,
+    department: employee.department,
+    masterShape: employee.masterShape,
+    children: [],
   });
+});
 
   employees.forEach((employee) => {
     const node = nodeMap.get(employee.name);

@@ -8,9 +8,17 @@ import {
 
 import { EmployeeNodeData } from "@/src/types/employee";
 
+import { departmentColors } from "@/src/lib/departmentColors";
+
 export default function EmployeeNode({
   data,
 }: NodeProps<EmployeeNodeData>) {
+  const colorClass =
+    departmentColors[
+      data.department ?? ""
+    ] ??
+    "border-slate-300 bg-white";
+
   return (
     <>
       <Handle
@@ -22,15 +30,15 @@ export default function EmployeeNode({
         className={`
           w-[260px]
           rounded-md
-          border
-          bg-white
+          border-2
           text-center
           transition-all
           duration-300
+          ${colorClass}
           ${
             data.isSelected
-              ? "border-blue-600 shadow-xl ring-2 ring-blue-300"
-              : "border-slate-400 shadow"
+              ? "ring-4 ring-blue-400 shadow-xl"
+              : "shadow"
           }
         `}
       >
@@ -39,9 +47,39 @@ export default function EmployeeNode({
             {data.name}
           </div>
 
-          <div className="mt-1 text-sm text-slate-600">
+          <div className="mt-1 text-sm text-slate-700">
             {data.title}
           </div>
+
+          {data.department && (
+            <div className="mt-2 text-xs font-medium uppercase tracking-wide">
+              {data.department}
+            </div>
+          )}
+
+          {data.hasChildren && (
+            <button
+              className="
+                mt-3
+                rounded
+                border
+                px-2
+                py-1
+                text-xs
+                font-medium
+                hover:bg-white
+              "
+              onClick={() =>
+                data.onToggle?.(
+                  data.id,
+                )
+              }
+            >
+              {data.collapsed
+                ? "+"
+                : "-"}
+            </button>
+          )}
         </div>
       </div>
 
