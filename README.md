@@ -1,36 +1,302 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Organization Chart Generator
 
-## Getting Started
+Enterprise Grade · A4 Landscape · Multi-Page PDF Organization Chart Generator
 
-First, run the development server:
+Generate enterprise organization charts from Excel and export professional multi-page PDF reports — in minutes, not hours.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Live Demo
+
+🔗 https://org-chart-generator-ashen.vercel.app/
+
+---
+
+## Project Preview
+
+### Home Page
+
+![Home Page](./screenshots/home-page.png)
+
+### Wizard Flow
+
+![Wizard](./screenshots/wizard.png)
+
+### React Flow Organization Chart
+
+![React Flow Preview](./screenshots/react-flow-preview.png)
+
+### PDF Preview
+
+![PDF Preview](./screenshots/pdf-preview.png)
+
+### Generated PDF
+
+![Generated PDF](./screenshots/generated-pdf.png)
+
+---
+
+## Overview
+
+Organization Chart Generator is an enterprise-grade web application that transforms Excel-based employee hierarchy data into professional multi-page PDF organization charts.
+
+The application provides a complete guided workflow for:
+
+* Company Branding
+* Employee Photo Management
+* Excel Hierarchy Import
+* Organization Chart Visualization
+* PDF Preview
+* High-Resolution PDF Export
+
+Designed for HR teams, administrators, management teams, and enterprises that need printable organization charts without manually creating diagrams.
+
+---
+
+## Key Features
+
+### Company Branding
+
+* Upload company logo (PNG)
+* Company name displayed on every PDF page
+* Persistent branding configuration
+
+### Employee Photos
+
+* Bulk upload JPG/JPEG photos
+* Drag-and-drop support
+* Search uploaded photos
+* Replace existing photos automatically
+* Missing photo detection
+
+### Excel Import
+
+Supported formats:
+
+* .xlsx
+* .xls
+
+Required columns:
+
+| No | Name | Reporting Name | Designation |
+| -- | ---- | -------------- | ----------- |
+
+Features:
+
+* Data validation
+* Instant preview
+* Employee count
+* Error reporting
+
+### Interactive Organization Chart
+
+Built using React Flow.
+
+Features:
+
+* Zoom
+* Pan
+* Hierarchy visualization
+* Reporting structure mapping
+* Live updates
+
+### PDF Preview
+
+Preview before exporting:
+
+* Overview page
+* Manager-wise pages
+* Employee photos
+* Company branding
+* Page numbering
+
+### Multi-Page PDF Export
+
+Enterprise-quality export:
+
+* A4 Landscape
+* High Resolution
+* Print Friendly
+* Company Branding
+* Employee Photos
+* Auto Pagination
+* Generation Timestamp
+
+---
+
+## How It Works
+
+### Step 1 — Company Information
+
+* Enter company name
+* Upload PNG logo
+
+### Step 2 — Employee Photos
+
+* Upload JPG employee photos
+* Replace existing photos automatically
+
+### Step 3 — Upload Excel File
+
+Upload employee hierarchy file.
+
+Required columns:
+
+* No
+* Name
+* Reporting Name
+* Designation
+
+### Step 4 — Preview & Review
+
+Review:
+
+* Company information
+* Employee statistics
+* Missing photos
+* React Flow chart
+* PDF preview
+
+### Step 5 — Generate PDF
+
+Generate and download a professional multi-page organization chart PDF.
+
+---
+
+## Dashboard Statistics
+
+The application automatically calculates:
+
+* Total Employees
+* Managers
+* Departments
+* Uploaded Photos
+* Missing Photos
+* Photo Coverage %
+
+---
+
+## Tech Stack
+
+### Frontend
+
+* Next.js 16
+* React 19
+* TypeScript
+* Tailwind CSS v4
+* shadcn/ui
+
+### State Management
+
+* Zustand
+* Zustand Persist
+
+### Visualization
+
+* React Flow
+
+### Data Processing
+
+* SheetJS (xlsx)
+
+### PDF Generation
+
+* jsPDF
+* html2canvas
+
+### Validation
+
+* Zod
+
+### Notifications
+
+* Sonner Toast
+
+---
+
+## Project Structure
+
+```text
+src/
+├── app/
+├── components/
+├── features/
+│   ├── company/
+│   ├── photos/
+│   ├── excel/
+│   ├── preview/
+│   ├── pdf/
+│   └── wizard/
+├── hooks/
+├── services/
+├── store/
+├── types/
+└── utils/
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Enterprise Features
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+* Multi-Step Wizard
+* Persisted State
+* Drag-and-Drop Uploads
+* Missing Photo Detection
+* Interactive Org Chart
+* PDF Preview Engine
+* Auto Cleanup After Export
+* Responsive Design
+* Dark Mode Support
+* TypeScript Strict Mode
+* Enterprise Folder Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## Installation
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+git clone <repository-url>
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+cd organization-chart-generator
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+npm install
 
-## Deploy on Vercel
+npm run dev
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Open:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+http://localhost:3000
+```
+
+---
+
+## Future Enhancements
+
+* Azure Blob Storage Integration
+* Department-Based Filtering
+* Searchable PDF Export
+* Multiple Company Templates
+* Employee Directory Export
+* Role-Based Access Control
+* Cloud Storage Support
+* Shareable PDF Links
+
+---
+
+## Author
+
+Bhavik Gohil
+
+UI/UX Designer & Front-End Developer
+
+Specialized in:
+
+* React.js
+* Next.js
+* TypeScript
+* Enterprise Dashboard Applications
+* CRM & ERP Systems
+
+---
+
+## License
+
+MIT License
