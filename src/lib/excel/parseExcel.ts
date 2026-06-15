@@ -8,32 +8,21 @@ export const parseExcel = (file: File): Promise<Employee[]> => {
     reader.onload = (event) => {
       try {
         const data = event.target?.result;
-
-        const workbook = XLSX.read(data, {
-          type: "binary",
-        });
-
-        const sheetName = workbook.SheetNames[0];
-
-        const worksheet = workbook.Sheets[sheetName];
-
+        const workbook = XLSX.read(data, { type: "binary" });
+        const worksheet = workbook.Sheets[workbook.SheetNames[0]];
         const jsonData = XLSX.utils.sheet_to_json<ExcelEmployeeRow>(worksheet);
 
         const employees: Employee[] = jsonData.map((row, index) => ({
-          uniqueId: String(row.Unique_ID ?? index + 1),
-
-          name: row.Name ?? "",
-
-          reportsTo: row.Reports_To ?? "",
-
-          title: row.Title ?? "",
-
-          masterShape: row.Master_Shape ?? "",
-          level: Number(row.Level ?? 0),
+          // Support new column names (No / Name / Reporting Name / Designation)
+          // and legacy names (Unique_ID / Name / Reports_To / Title) for backward compat
+          uniqueId: String(row.No ?? row.Unique_ID ?? index + 1),
+          name: String(row.Name ?? "").trim(),
+          reportsTo: String(row["Reporting Name"] ?? row.Reports_To ?? "").trim(),
+          title: String(row.Designation ?? row.Title ?? "").trim(),
           department: String(row.Department ?? ""),
-        }));
-
-        console.log(jsonData[0]);
+          masterShape: String(row.Master_Shape ?? ""),
+          level: Number(row.Level ?? 0),
+        })).filter((e) => e.name !== "");
 
         resolve(employees);
       } catch (error) {
@@ -42,7 +31,6 @@ export const parseExcel = (file: File): Promise<Employee[]> => {
     };
 
     reader.onerror = reject;
-
     reader.readAsBinaryString(file);
   });
 };
