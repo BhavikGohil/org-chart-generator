@@ -5,20 +5,26 @@ export const maxDuration = 60; // seconds (Vercel Pro / self-hosted)
 
 interface PhotoEntry { name: string; dataUrl: string; }
 
+// chromium-min downloads the binary from this URL on cold start and caches in /tmp.
+// Pin the URL to the same version as @sparticuz/chromium-min (v149).
+// Override via CHROMIUM_URL env var on Vercel if you mirror the binary elsewhere.
+const CHROMIUM_BINARY_URL =
+  process.env.CHROMIUM_URL ??
+  "https://github.com/Sparticuz/chromium/releases/download/v149.0.0/chromium-v149.0.0-pack.tar";
+
 async function launchBrowser() {
   if (process.env.VERCEL) {
-    // Serverless-compatible Chromium for Vercel / AWS Lambda
     const [{ default: puppeteerCore }, { default: chromium }] = await Promise.all([
       import("puppeteer-core"),
-      import("@sparticuz/chromium"),
+      import("@sparticuz/chromium-min"),
     ]);
     return puppeteerCore.launch({
       args: chromium.args,
-      executablePath: await chromium.executablePath(),
+      executablePath: await chromium.executablePath(CHROMIUM_BINARY_URL),
       headless: true,
     });
   }
-  // Local development — use the bundled Chrome from the puppeteer package
+  // Local development — puppeteer ships its own Chrome
   const { default: puppeteer } = await import("puppeteer");
   return puppeteer.launch({
     headless: true,
