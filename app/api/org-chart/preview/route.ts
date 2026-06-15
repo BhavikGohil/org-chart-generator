@@ -1,25 +1,43 @@
-import fs from "fs";
-import path from "path";
-import { generateOrgChartHtml, loadPhotos, EmployeeInput } from "@/src/lib/orgChartRenderer";
+import { generateOrgChartHtml } from "@/src/lib/orgChartRenderer";
+import type { EmployeeInput } from "@/src/lib/orgChartRenderer";
+
+interface PhotoEntry { name: string; dataUrl: string; }
 
 export async function POST(req: Request) {
   try {
-    const { employees, companyName = "Vedlogic Technologies" } = await req.json() as {
+    const {
+      employees,
+      companyName = "Vedlogic Technologies",
+      logoDataUrl,
+      photos = [],
+    } = await req.json() as {
       employees: EmployeeInput[];
       companyName?: string;
+      logoDataUrl?: string;
+      photos?: PhotoEntry[];
     };
 
     if (!Array.isArray(employees) || employees.length === 0) {
       return new Response("employees array is required", { status: 400 });
     }
 
-    const logoUri = `data:image/png;base64,${fs.readFileSync(
-      path.join(process.cwd(), "public", "logo.png")
-    ).toString("base64")}`;
+    // Resolve logo: use client-supplied data URL, or fall back to disk
+    let logoUri = logoDataUrl || "";
+    if (!logoUri) {
+      const fs   = (await import("fs")).default;
+      const path = (await import("path")).default;
+      const file = path.join(process.cwd(), "public", "logo.png");
+      if (fs.existsSync(file))
+        logoUri = `data:image/png;base64,${fs.readFileSync(file).toString("base64")}`;
+    }
 
-    const photoMap = loadPhotos(employees);
+    // Build photoMap from client-supplied base64 entries
+    const photoMap = new Map<string, string>();
+    photos.forEach(({ name, dataUrl }) => {
+      photoMap.set(name.replace(/\s+/g, " ").trim(), dataUrl);
+    });
+
     const html = generateOrgChartHtml({ employees, companyName, logoUri, photoMap });
-
     return new Response(html, {
       headers: { "Content-Type": "text/html; charset=utf-8" },
     });

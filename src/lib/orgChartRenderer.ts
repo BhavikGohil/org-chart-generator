@@ -330,11 +330,13 @@ img.avatar-root { background:none; border-width:3px; box-shadow:0 0 0 2px #1a3a6
 
 .node-name {
   font-size:8.5px; font-weight:700; color:#1a3a6e; line-height:1.25;
-  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
+  line-clamp:2; overflow:hidden;
 }
 .node-title {
   font-size:7px; color:#64748b; margin-top:2px; line-height:1.25;
-  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
+  line-clamp:2; overflow:hidden;
 }
 `;
 }

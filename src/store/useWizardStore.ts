@@ -2,18 +2,22 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { Employee } from "@/src/types/employee";
 
+export interface PhotoEntry {
+  name: string;      // normalized employee name (lowercase, single spaces)
+  dataUrl: string;   // compressed base64 JPEG data URL
+}
+
 interface WizardStore {
-  // Navigation
   step: number;
 
-  // Step 1 – Company Info
+  // Step 1
   companyName: string;
-  logoUrl: string;
+  logoDataUrl: string;   // base64 PNG data URL (small, safe in localStorage)
 
-  // Step 2 – Photos
-  uploadedPhotoNames: string[];
+  // Step 2
+  photos: PhotoEntry[];  // compressed photos stored entirely client-side
 
-  // Step 3 – Excel
+  // Step 3
   employees: Employee[];
   excelFileName: string;
 
@@ -21,46 +25,41 @@ interface WizardStore {
   setStep: (step: number) => void;
   nextStep: () => void;
   prevStep: () => void;
-  setCompanyInfo: (name: string, logoUrl: string) => void;
-  setLogoUrl: (url: string) => void;
-  addPhotoNames: (names: string[]) => void;
-  removePhotoName: (name: string) => void;
+  setCompanyName: (name: string) => void;
+  setLogoDataUrl: (url: string) => void;
+  addPhotos: (photos: PhotoEntry[]) => void;
+  removePhoto: (name: string) => void;
   setEmployees: (employees: Employee[], fileName: string) => void;
   reset: () => void;
 }
 
-const normalize = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
+const norm = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
 
 export const useWizardStore = create<WizardStore>()(
   persist(
     (set) => ({
       step: 1,
       companyName: "",
-      logoUrl: "/logo.png",
-      uploadedPhotoNames: [],
+      logoDataUrl: "",
+      photos: [],
       employees: [],
       excelFileName: "",
 
-      setStep: (step) => set({ step }),
-      nextStep: () => set((s) => ({ step: Math.min(s.step + 1, 5) })),
-      prevStep: () => set((s) => ({ step: Math.max(s.step - 1, 1) })),
+      setStep:        (step) => set({ step }),
+      nextStep:       ()     => set((s) => ({ step: Math.min(s.step + 1, 5) })),
+      prevStep:       ()     => set((s) => ({ step: Math.max(s.step - 1, 1) })),
+      setCompanyName: (name) => set({ companyName: name }),
+      setLogoDataUrl: (url)  => set({ logoDataUrl: url }),
 
-      setCompanyInfo: (name, logoUrl) => set({ companyName: name, logoUrl }),
-      setLogoUrl: (url) => set({ logoUrl: url }),
+      addPhotos: (incoming) =>
+        set((s) => {
+          const map = new Map(s.photos.map((p) => [norm(p.name), p]));
+          incoming.forEach((p) => map.set(norm(p.name), { ...p, name: norm(p.name) }));
+          return { photos: Array.from(map.values()) };
+        }),
 
-      addPhotoNames: (names) =>
-        set((s) => ({
-          uploadedPhotoNames: [
-            ...new Set([...s.uploadedPhotoNames, ...names.map(normalize)]),
-          ],
-        })),
-
-      removePhotoName: (name) =>
-        set((s) => ({
-          uploadedPhotoNames: s.uploadedPhotoNames.filter(
-            (n) => n !== normalize(name)
-          ),
-        })),
+      removePhoto: (name) =>
+        set((s) => ({ photos: s.photos.filter((p) => p.name !== norm(name)) })),
 
       setEmployees: (employees, fileName) =>
         set({ employees, excelFileName: fileName }),
@@ -69,8 +68,8 @@ export const useWizardStore = create<WizardStore>()(
         set({
           step: 1,
           companyName: "",
-          logoUrl: "/logo.png",
-          uploadedPhotoNames: [],
+          logoDataUrl: "",
+          photos: [],
           employees: [],
           excelFileName: "",
         }),
@@ -79,12 +78,11 @@ export const useWizardStore = create<WizardStore>()(
   )
 );
 
-/** Derived helper – call inside a component */
+/** Returns employees who have no matching photo entry. */
 export function getMissingPhotos(
   employees: Employee[],
-  uploadedPhotoNames: string[]
+  photos: PhotoEntry[]
 ): Employee[] {
-  return employees.filter(
-    (emp) => !uploadedPhotoNames.includes(normalize(emp.name))
-  );
+  const have = new Set(photos.map((p) => norm(p.name)));
+  return employees.filter((e) => !have.has(norm(e.name)));
 }

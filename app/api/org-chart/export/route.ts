@@ -1,31 +1,69 @@
-import fs from "fs";
-import path from "path";
-import puppeteer from "puppeteer";
-import { generateOrgChartHtml, loadPhotos, EmployeeInput } from "@/src/lib/orgChartRenderer";
+import { generateOrgChartHtml } from "@/src/lib/orgChartRenderer";
+import type { EmployeeInput } from "@/src/lib/orgChartRenderer";
+
+export const maxDuration = 60; // seconds (Vercel Pro / self-hosted)
+
+interface PhotoEntry { name: string; dataUrl: string; }
+
+async function launchBrowser() {
+  if (process.env.VERCEL) {
+    // Serverless-compatible Chromium for Vercel / AWS Lambda
+    const [{ default: puppeteerCore }, { default: chromium }] = await Promise.all([
+      import("puppeteer-core"),
+      import("@sparticuz/chromium"),
+    ]);
+    return puppeteerCore.launch({
+      args: chromium.args,
+      executablePath: await chromium.executablePath(),
+      headless: true,
+    });
+  }
+  // Local development — use the bundled Chrome from the puppeteer package
+  const { default: puppeteer } = await import("puppeteer");
+  return puppeteer.launch({
+    headless: true,
+    args: ["--no-sandbox", "--disable-setuid-sandbox"],
+  });
+}
 
 export async function POST(req: Request) {
   try {
-    const { employees, companyName = "Vedlogic Technologies" } = await req.json() as {
+    const {
+      employees,
+      companyName = "Vedlogic Technologies",
+      logoDataUrl,
+      photos = [],
+    } = await req.json() as {
       employees: EmployeeInput[];
       companyName?: string;
+      logoDataUrl?: string;
+      photos?: PhotoEntry[];
     };
 
     if (!Array.isArray(employees) || employees.length === 0) {
       return new Response("employees array is required", { status: 400 });
     }
 
-    const logoUri = `data:image/png;base64,${fs.readFileSync(
-      path.join(process.cwd(), "public", "logo.png")
-    ).toString("base64")}`;
+    // Resolve logo
+    let logoUri = logoDataUrl || "";
+    if (!logoUri) {
+      const fs   = (await import("fs")).default;
+      const path = (await import("path")).default;
+      const file = path.join(process.cwd(), "public", "logo.png");
+      if (fs.existsSync(file))
+        logoUri = `data:image/png;base64,${fs.readFileSync(file).toString("base64")}`;
+    }
 
-    const photoMap = loadPhotos(employees);
+    // Build photoMap from client-supplied base64 data
+    const photoMap = new Map<string, string>();
+    photos.forEach(({ name, dataUrl }) => {
+      photoMap.set(name.replace(/\s+/g, " ").trim(), dataUrl);
+    });
+
     const html = generateOrgChartHtml({ employees, companyName, logoUri, photoMap });
 
-    const browser = await puppeteer.launch({
-      headless: true,
-      args: ["--no-sandbox", "--disable-setuid-sandbox"],
-    });
-    const page = await browser.newPage();
+    const browser = await launchBrowser();
+    const page    = await browser.newPage();
     await page.setContent(html, { waitUntil: "load" });
     await page.emulateMediaType("print");
 

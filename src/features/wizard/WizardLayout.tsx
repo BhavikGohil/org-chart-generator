@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
 import { useWizardStore } from "@/src/store/useWizardStore";
 import WizardStepper, { STEPS } from "./WizardStepper";
 import WizardNavigation from "./WizardNavigation";
@@ -15,15 +14,6 @@ const STEP_COMPONENTS = [CompanyStep, PhotosStep, ExcelStep, PreviewStep, PdfSte
 export default function WizardLayout() {
   const { step, setStep, nextStep, prevStep, companyName, employees } = useWizardStore();
 
-  // Sync server photos into store on first load
-  useEffect(() => {
-    fetch("/api/uploads/photos")
-      .then((r) => r.json())
-      .then((data: { names: string[] }) => {
-        useWizardStore.getState().addPhotoNames(data.names);
-      })
-      .catch(() => {/* ignore */});
-  }, []);
 
   const canNext = () => {
     if (step === 1) return companyName.trim().length > 0;

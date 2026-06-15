@@ -12,7 +12,7 @@ import { useWizardStore } from "@/src/store/useWizardStore";
 
 export default function PdfStep() {
   const router = useRouter();
-  const { companyName, employees, reset } = useWizardStore();
+  const { companyName, logoDataUrl, employees, photos, reset } = useWizardStore();
   const [generating, setGenerating] = useState(false);
   const [previewing, setPreviewing] = useState(false);
   const [generated, setGenerated]   = useState(false);
@@ -34,7 +34,7 @@ export default function PdfStep() {
       const res = await fetch("/api/org-chart/export", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ employees, companyName }),
+        body: JSON.stringify({ employees, companyName, logoDataUrl, photos }),
       });
       if (!res.ok) throw new Error(await res.text());
       const blob = await res.blob();
@@ -71,7 +71,7 @@ export default function PdfStep() {
       const res = await fetch("/api/org-chart/preview", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ employees, companyName }),
+        body: JSON.stringify({ employees, companyName, logoDataUrl, photos }),
       });
       const html = await res.text();
       const blob = new Blob([html], { type: "text/html" });

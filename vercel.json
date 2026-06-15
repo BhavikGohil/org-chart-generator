@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "app/api/org-chart/export/route.ts": {
+      "maxDuration": 60
+    }
+  }
+}

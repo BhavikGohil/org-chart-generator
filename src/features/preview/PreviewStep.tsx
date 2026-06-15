@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useDropzone } from "react-dropzone";
 import {
   Eye, Users, Camera, AlertTriangle, Building2, Upload,
@@ -18,7 +18,9 @@ import { buildHierarchy } from "@/src/lib/hierarchy/buildHierarchy";
 import { getLayoutedElements } from "@/src/lib/hierarchy/layout";
 import { treeToFlow } from "@/src/lib/hierarchy/treeToFlow";
 import { getManagerIds } from "@/src/lib/hierarchy/getManagerIds";
+import { compressImage } from "@/src/utils/compressImage";
 import type { Employee } from "@/src/types/employee";
+import type { PhotoEntry } from "@/src/store/useWizardStore";
 
 // ─── Stats card ───────────────────────────────────────────────────────────────
 function StatCard({ icon: Icon, label, value, color = "text-primary" }: {
@@ -39,19 +41,16 @@ function StatCard({ icon: Icon, label, value, color = "text-primary" }: {
 
 // ─── Missing photos section ───────────────────────────────────────────────────
 function MissingPhotosSection({ missing }: { missing: Employee[] }) {
-  const { addPhotoNames } = useWizardStore();
+  const { addPhotos } = useWizardStore();
   const [uploading, setUploading] = useState<string | null>(null);
 
   const uploadForEmployee = async (emp: Employee, file: File) => {
-    const renamed = new File([file], `${emp.name}.jpg`, { type: file.type });
     setUploading(emp.name);
     try {
-      const fd = new FormData();
-      fd.append("photos", renamed);
-      const res = await fetch("/api/uploads/photos", { method: "POST", body: fd });
-      if (!res.ok) throw new Error();
-      addPhotoNames([emp.name]);
-      toast.success(`Photo uploaded for ${emp.name}.`);
+      const dataUrl = await compressImage(file);
+      const name = emp.name.replace(/\s+/g, " ").trim().toLowerCase();
+      addPhotos([{ name, dataUrl }]);
+      toast.success(`Photo added for ${emp.name}.`);
     } catch {
       toast.error("Upload failed.");
     } finally {
@@ -78,7 +77,7 @@ function MissingPhotosSection({ missing }: { missing: Employee[] }) {
           <input {...getInputProps()} />
           <Button size="sm" variant="outline" disabled={uploading === emp.name}>
             <Upload className="size-3.5 mr-1" />
-            {uploading === emp.name ? "Uploading…" : "Upload"}
+            {uploading === emp.name ? "Adding…" : "Upload"}
           </Button>
         </div>
       </div>
@@ -186,7 +185,11 @@ function EmployeeTable({ employees }: { employees: Employee[] }) {
 }
 
 // ─── PDF Preview ──────────────────────────────────────────────────────────────
-function PdfPreviewSection({ employees, companyName }: { employees: Employee[]; companyName: string }) {
+function PdfPreviewSection({
+  employees, companyName, logoDataUrl, photos,
+}: {
+  employees: Employee[]; companyName: string; logoDataUrl: string; photos: PhotoEntry[];
+}) {
   const [iframeSrc, setIframeSrc] = useState<string | null>(null);
   const [loading, setLoading]     = useState(false);
   const [zoom, setZoom]           = useState(100);
@@ -197,8 +200,9 @@ function PdfPreviewSection({ employees, companyName }: { employees: Employee[]; 
       const res = await fetch("/api/org-chart/preview", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ employees, companyName }),
+        body: JSON.stringify({ employees, companyName, logoDataUrl, photos }),
       });
+      if (!res.ok) throw new Error(await res.text());
       const html = await res.text();
       const blob = new Blob([html], { type: "text/html" });
       const url  = URL.createObjectURL(blob);
@@ -239,7 +243,12 @@ function PdfPreviewSection({ employees, companyName }: { employees: Employee[]; 
             <iframe
               src={iframeSrc}
               className="w-full"
-              style={{ height: `${Math.round(zoom * 7)}px`, transform: `scale(${zoom / 100})`, transformOrigin: "top left", width: `${100 / (zoom / 100)}%` }}
+              style={{
+                height: `${Math.round(zoom * 7)}px`,
+                transform: `scale(${zoom / 100})`,
+                transformOrigin: "top left",
+                width: `${100 / (zoom / 100)}%`,
+              }}
               title="PDF Preview"
             />
           </div>
@@ -256,15 +265,11 @@ function PdfPreviewSection({ employees, companyName }: { employees: Employee[]; 
 
 // ─── Main component ───────────────────────────────────────────────────────────
 export default function PreviewStep() {
-  const { companyName, logoUrl, employees, uploadedPhotoNames } = useWizardStore();
-  const [searchTerm, setSearchTerm]   = useState("");
+  const { companyName, logoDataUrl, employees, photos } = useWizardStore();
+  const [searchTerm, setSearchTerm]         = useState("");
   const [collapsedNodes, setCollapsedNodes] = useState<string[]>([]);
 
-  const missing = useMemo(
-    () => getMissingPhotos(employees, uploadedPhotoNames),
-    [employees, uploadedPhotoNames]
-  );
-
+  const missing  = useMemo(() => getMissingPhotos(employees, photos), [employees, photos]);
   const hierarchy = useMemo(() => buildHierarchy(employees), [employees]);
 
   const handleToggle = (id: string) =>
@@ -277,11 +282,11 @@ export default function PreviewStep() {
     return getLayoutedElements(flow.nodes, flow.edges);
   }, [hierarchy, searchTerm, collapsedNodes]);
 
-  const managers = useMemo(
+  const managers  = useMemo(
     () => employees.filter((e) => employees.some((x) => x.reportsTo === e.name)),
     [employees]
   );
-  const depts = new Set(employees.map((e) => e.department).filter(Boolean)).size;
+  const depts    = new Set(employees.map((e) => e.department).filter(Boolean)).size;
   const coverage = employees.length
     ? Math.round(((employees.length - missing.length) / employees.length) * 100)
     : 0;
@@ -302,8 +307,10 @@ export default function PreviewStep() {
       <Card>
         <CardHeader><CardTitle>Company Information</CardTitle></CardHeader>
         <CardContent className="flex items-center gap-6">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={logoUrl || "/logo.png"} alt="logo" className="h-14 object-contain rounded" />
+          {logoDataUrl && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={logoDataUrl} alt="logo" className="h-14 object-contain rounded" />
+          )}
           <div>
             <p className="text-xs text-muted-foreground">Company Name</p>
             <p className="text-xl font-bold">{companyName}</p>
@@ -322,18 +329,12 @@ export default function PreviewStep() {
       </div>
 
       <Separator />
-
-      {/* Missing photos */}
       <MissingPhotosSection missing={missing} />
 
       <Separator />
-
-      {/* Employee table */}
       <EmployeeTable employees={employees} />
 
       <Separator />
-
-      {/* ReactFlow chart */}
       <Card>
         <CardHeader>
           <CardTitle>Organization Chart</CardTitle>
@@ -363,9 +364,12 @@ export default function PreviewStep() {
       </Card>
 
       <Separator />
-
-      {/* PDF preview */}
-      <PdfPreviewSection employees={employees} companyName={companyName} />
+      <PdfPreviewSection
+        employees={employees}
+        companyName={companyName}
+        logoDataUrl={logoDataUrl}
+        photos={photos}
+      />
     </div>
   );
 }
