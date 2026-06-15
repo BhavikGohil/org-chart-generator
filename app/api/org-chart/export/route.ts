@@ -63,7 +63,7 @@ export async function POST(req: Request) {
     // Build photoMap from client-supplied base64 data
     const photoMap = new Map<string, string>();
     photos.forEach(({ name, dataUrl }) => {
-      photoMap.set(name.replace(/\s+/g, " ").trim(), dataUrl);
+      photoMap.set(name.replace(/\s+/g, " ").trim().toLowerCase(), dataUrl);
     });
 
     const html = generateOrgChartHtml({ employees, companyName, logoUri, photoMap });

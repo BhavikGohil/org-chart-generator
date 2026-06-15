@@ -64,7 +64,7 @@ export function loadPhotos(employees: EmployeeInput[]): Map<string, string> {
           ext === "webp" ? "image/webp" :
           "image/jpeg";
         photoMap.set(
-          emp.name,
+          emp.name.replace(/\s+/g, " ").trim().toLowerCase(),
           `data:${mime};base64,${fs.readFileSync(path.join(dir, actual)).toString("base64")}`
         );
         break;
@@ -82,7 +82,7 @@ function initials(name: string): string {
 }
 
 function nodeHtml(node: TreeNode, isRoot: boolean, photoMap: Map<string, string>): string {
-  const photo = photoMap.get(node.name);
+  const photo = photoMap.get(node.name.replace(/\s+/g, " ").trim().toLowerCase());
   const avatar = photo
     ? `<img class="avatar${isRoot ? " avatar-root" : ""}" src="${photo}" alt="${node.name}" />`
     : `<div class="avatar${isRoot ? " avatar-root" : ""}">${initials(node.name)}</div>`;
