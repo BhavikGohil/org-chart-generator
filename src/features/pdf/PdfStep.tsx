@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { FileDown, Eye, Loader2, CheckCircle2, FileText, Calendar, Building2, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,8 @@ import { Separator } from "@/components/ui/separator";
 import { useWizardStore } from "@/src/store/useWizardStore";
 
 export default function PdfStep() {
-  const { companyName, employees } = useWizardStore();
+  const router = useRouter();
+  const { companyName, employees, reset } = useWizardStore();
   const [generating, setGenerating] = useState(false);
   const [previewing, setPreviewing] = useState(false);
   const [generated, setGenerated]   = useState(false);
@@ -54,6 +56,13 @@ export default function PdfStep() {
     a.href = pdfUrl;
     a.download = `${companyName.replace(/\s+/g, "_")}_OrgChart.pdf`;
     a.click();
+    // After download starts, clear all data and go back to home
+    setTimeout(() => {
+      URL.revokeObjectURL(pdfUrl);
+      reset();
+      toast.success("Download started — all data cleared.");
+      router.push("/");
+    }, 500);
   };
 
   const openPreview = async () => {
