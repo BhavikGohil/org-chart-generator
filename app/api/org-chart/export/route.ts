@@ -6,11 +6,11 @@ export const maxDuration = 60; // seconds (Vercel Pro / self-hosted)
 interface PhotoEntry { name: string; dataUrl: string; }
 
 // chromium-min downloads the binary from this URL on cold start and caches in /tmp.
-// Pin the URL to the same version as @sparticuz/chromium-min (v149).
+// Pin the URL to the same version as @sparticuz/chromium-min (v147).
 // Override via CHROMIUM_URL env var on Vercel if you mirror the binary elsewhere.
 const CHROMIUM_BINARY_URL =
   process.env.CHROMIUM_URL ??
-  "https://github.com/Sparticuz/chromium/releases/download/v149.0.0/chromium-v149.0.0-pack.tar";
+  "https://github.com/Sparticuz/chromium/releases/download/v147.0.0/chromium-v147.0.0-pack.x64.tar";
 
 async function launchBrowser() {
   if (process.env.VERCEL) {
