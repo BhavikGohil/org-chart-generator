@@ -1,9 +1,6 @@
 /**
- * Server-only module (uses fs/path).
  * Generates the org-chart HTML shared by the export (PDF) and preview routes.
  */
-import fs from "fs";
-import path from "path";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -39,39 +36,6 @@ function buildTree(employees: EmployeeInput[]): TreeNode[] {
     else roots.push(node);
   });
   return roots;
-}
-
-// ─── Photos (case-insensitive file lookup) ────────────────────────────────────
-
-export function loadPhotos(employees: EmployeeInput[]): Map<string, string> {
-  const photoMap = new Map<string, string>();
-  const dir = path.join(process.cwd(), "public", "employee");
-  if (!fs.existsSync(dir)) return photoMap;
-
-  // Build a normalized-lowercase → actual-filename map (collapses extra spaces)
-  const allFiles = fs.readdirSync(dir);
-  const fileLookup = new Map<string, string>();
-  allFiles.forEach((f) => fileLookup.set(f.replace(/\s+/g, " ").trim().toLowerCase(), f));
-
-  for (const emp of employees) {
-    const normalizedName = emp.name.replace(/\s+/g, " ").trim();
-    for (const ext of ["jpg", "jpeg", "png", "webp"]) {
-      const key = `${normalizedName}.${ext}`.toLowerCase();
-      const actual = fileLookup.get(key);
-      if (actual) {
-        const mime =
-          ext === "png" ? "image/png" :
-          ext === "webp" ? "image/webp" :
-          "image/jpeg";
-        photoMap.set(
-          emp.name.replace(/\s+/g, " ").trim().toLowerCase(),
-          `data:${mime};base64,${fs.readFileSync(path.join(dir, actual)).toString("base64")}`
-        );
-        break;
-      }
-    }
-  }
-  return photoMap;
 }
 
 // ─── HTML rendering ──────────────────────────────────────────────────────────
