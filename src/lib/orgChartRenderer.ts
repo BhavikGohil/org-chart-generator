@@ -147,7 +147,7 @@ function effectiveDepth(roots: TreeNode[], maxDepth: number): number {
 
 function calcScale(roots: TreeNode[], maxDepth: number, availW: number, availH: number): string {
   const NODE_SLOT = 135;
-  const CARD_H    = 95;
+  const CARD_H    = 108;
   const CONN_H    = 42;
 
   const cols    = widestCols(roots, maxDepth);
@@ -307,7 +307,8 @@ footer {
 .card {
   display:flex; flex-direction:column; align-items:center;
   background:#fff; border:1.5px solid #e2e8f0; border-radius:8px;
-  padding:8px 8px 10px; width:115px; text-align:center; position:relative;
+  padding:8px 8px 10px; width:115px; height:108px;
+  text-align:center; position:relative; overflow:hidden;
 }
 .card-root { border:2px solid #f5a623; }
 .card-root::after {
@@ -327,8 +328,14 @@ img.avatar { object-fit:cover; display:block; background:none; font-size:0; }
 .avatar-root { background:#1a3a6e; color:#fff; border-color:#f5a623; }
 img.avatar-root { background:none; border-width:3px; box-shadow:0 0 0 2px #1a3a6e; }
 
-.node-name  { font-size:8.5px; font-weight:700; color:#1a3a6e; line-height:1.25; }
-.node-title { font-size:7px; color:#64748b; margin-top:2px; line-height:1.25; }
+.node-name {
+  font-size:8.5px; font-weight:700; color:#1a3a6e; line-height:1.25;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+}
+.node-title {
+  font-size:7px; color:#64748b; margin-top:2px; line-height:1.25;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+}
 `;
 }
 
@@ -360,21 +367,27 @@ export function generateOrgChartHtml(opts: OrgChartHtmlOptions): string {
   const AVAIL_W = 1090;
   const AVAIL_H = 698;
 
-  const overviewScale = calcScale(roots, 1, AVAIL_W, AVAIL_H);
+  // Use one global scale so every page renders cards at the same size.
+  // The most constrained page (most employees) determines the scale.
+  const allScales = [
+    parseFloat(calcScale(roots, 1, AVAIL_W, AVAIL_H)),
+    ...subtreeRoots.map((sr) => parseFloat(calcScale([sr], 1, AVAIL_W, AVAIL_H))),
+  ];
+  const globalScale = Math.max(0.25, Math.min(...allScales)).toFixed(4);
+
   const overviewChart = roots.map((r) => treeHtml(r, true, photoMap, 1, 0)).join("");
   const overviewTitle = `${roots[0]?.name ?? companyName} | Full Leadership Structure`;
 
   const pages: string[] = [
-    pageHtml(logoUri, companyName, overviewTitle, overviewChart, 1, totalPages, overviewScale),
+    pageHtml(logoUri, companyName, overviewTitle, overviewChart, 1, totalPages, globalScale),
   ];
 
   subtreeRoots.forEach((sr, i) => {
-    const scale = calcScale([sr], 1, AVAIL_W, AVAIL_H);
     pages.push(pageHtml(
       logoUri, companyName,
       `${sr.name} | ${sr.title}`,
       treeHtml(sr, true, photoMap, 1, 0),
-      i + 2, totalPages, scale,
+      i + 2, totalPages, globalScale,
     ));
   });
 
