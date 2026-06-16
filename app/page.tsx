@@ -1,154 +1,198 @@
+"use client";
+
 import Link from "next/link";
 import {
   Building2, Images, FileSpreadsheet, Eye, FileDown, ArrowRight,
-  CheckCircle2, BarChart3, Users, Camera, Layers,
+  Users, Camera, Layers, ChevronRight, Zap, BarChart3,
+  Clock, CheckCircle2, FileText, Globe2, Shield, Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
-
-const FEATURES = [
-  { icon: Building2,      title: "Company Branding",   desc: "Upload your logo and set company name — shown on every PDF page." },
-  { icon: Images,         title: "Employee Photos",     desc: "Bulk upload JPG photos. Drag-and-drop, search, and replace instantly." },
-  { icon: FileSpreadsheet,title: "Excel Data",          desc: "Import employee hierarchy from .xlsx / .xls. Validates required columns." },
-  { icon: Eye,            title: "Live Preview",        desc: "Interactive org chart + paginated PDF preview before exporting." },
-  { icon: BarChart3,      title: "Photo Coverage Stats",desc: "Instantly see who's missing a photo and upload them in preview." },
-  { icon: FileDown,       title: "Multi-Page PDF",      desc: "A4 landscape PDF — one overview page + one per manager level." },
-] as const;
+import { useWizardStore } from "@/src/store/useWizardStore";
+import AppHeader from "@/src/components/AppHeader";
 
 const STEPS = [
-  {
-    num: "01", icon: Building2, title: "Company Information",
-    desc: "Enter company name and upload your official PNG logo. Stored and reused on every PDF page.",
-  },
-  {
-    num: "02", icon: Images, title: "Employee Photos",
-    desc: "Upload multiple JPG photos named after employees. Drag-and-drop, search by name, delete or replace any photo.",
-  },
-  {
-    num: "03", icon: FileSpreadsheet, title: "Upload Excel File",
-    desc: "Import your hierarchy data. Required columns: No, Name, Reporting Name, Designation. Previews first 20 rows.",
-  },
-  {
-    num: "04", icon: Eye, title: "Preview & Review",
-    desc: "Review company info, stats, missing photos, the interactive ReactFlow chart, and a full PDF page preview.",
-  },
-  {
-    num: "05", icon: FileDown, title: "Generate PDF",
-    desc: "One click to generate a high-resolution multi-page PDF. Download or open in browser instantly.",
-  },
+  { num: 1, icon: Building2,       title: "Company Info",    desc: "Name & logo" },
+  { num: 2, icon: Images,          title: "Photos",          desc: "Employee headshots" },
+  { num: 3, icon: FileSpreadsheet, title: "Excel Upload",    desc: "Hierarchy data" },
+  { num: 4, icon: Eye,             title: "Preview",         desc: "Review & approve" },
+  { num: 5, icon: FileDown,        title: "Export PDF",      desc: "Download chart" },
 ] as const;
 
-export default function HomePage() {
+const FEATURES = [
+  { icon: FileText,  title: "Multi-Page PDF",    desc: "Auto-paginated A4 landscape — one overview + one per department lead.", color: "text-blue-600",    bg: "bg-blue-50 dark:bg-blue-950/30" },
+  { icon: Images,    title: "Bulk Photo Upload",  desc: "Drag-and-drop multiple JPGs at once. Auto-compressed for fast export.", color: "text-violet-600",  bg: "bg-violet-50 dark:bg-violet-950/30" },
+  { icon: Globe2,    title: "Excel Import",       desc: "Standard .xlsx / .xls with No, Name, Reporting Name, Designation.",   color: "text-emerald-600", bg: "bg-emerald-50 dark:bg-emerald-950/30" },
+  { icon: BarChart3, title: "Coverage Stats",     desc: "Instantly see which employees are missing photos before export.",       color: "text-orange-600",  bg: "bg-orange-50 dark:bg-orange-950/30" },
+  { icon: Shield,    title: "Fully Client-Side",  desc: "No files stored on server. All data stays in your browser session.",   color: "text-rose-600",    bg: "bg-rose-50 dark:bg-rose-950/30" },
+  { icon: Zap,       title: "Fast Generation",    desc: "Headless Chrome renders a pixel-perfect PDF in seconds on Vercel.",    color: "text-amber-600",   bg: "bg-amber-50 dark:bg-amber-950/30" },
+] as const;
+
+const STATS = [
+  { icon: Users,  label: "Any team size",  sub: "Employees", color: "text-blue-600" },
+  { icon: Layers, label: "Auto-paged",     sub: "PDF pages",  color: "text-violet-600" },
+  { icon: Camera, label: "Bulk upload",    sub: "Photos",     color: "text-emerald-600" },
+  { icon: Clock,  label: "Under 1 min",   sub: "To PDF",     color: "text-orange-600" },
+] as const;
+
+function InProgressBanner() {
+  const { companyName, employees, photos, excelFileName, reset } = useWizardStore();
+
+  const completedCount = [!!companyName, photos.length > 0, employees.length > 0].filter(Boolean).length;
+  if (completedCount === 0) return null;
+
+  const progress = Math.round((completedCount / 5) * 100);
+  const label = companyName || excelFileName || "Untitled chart";
+
   return (
-    <div className="min-h-screen bg-background">
-      {/* ── Hero ── */}
-      <section className="relative bg-gradient-to-br from-primary/10 via-background to-background border-b">
-        <div className="max-w-5xl mx-auto px-6 py-20 text-center">
-          <Badge variant="outline" className="mb-4 px-3 py-1 text-xs font-medium">
-            Enterprise Grade · A4 Landscape · Multi-Page PDF
-          </Badge>
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-foreground">
-            Organization Chart<br className="hidden sm:block" /> Generator
-          </h1>
-          <p className="mt-5 text-lg text-muted-foreground max-w-xl mx-auto">
-            Generate enterprise organization charts from Excel and export professional
-            multi-page PDF reports — in minutes, not hours.
-          </p>
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-            <Button size="lg" className="gap-2 px-8 text-base h-12" asChild>
-              <Link href="/wizard">
-                Start Organization Chart Creation
-                <ArrowRight className="size-5" />
-              </Link>
-            </Button>
+    <Card className="border-primary/30 bg-primary/5">
+      <CardContent className="flex flex-col sm:flex-row sm:items-center gap-4 py-4">
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-1">
+            <Clock className="size-4 text-primary shrink-0" />
+            <p className="font-semibold text-sm">Resume your chart</p>
+            <Badge variant="outline" className="text-xs">{completedCount}/5 steps done</Badge>
           </div>
+          <p className="text-xs text-muted-foreground truncate mb-2">{label}</p>
+          <Progress value={progress} className="h-1.5 max-w-xs" />
+        </div>
+        <div className="flex gap-2 shrink-0">
+          <Button size="sm" asChild>
+            <Link href="/wizard">Continue <ChevronRight className="size-3.5 ml-1" /></Link>
+          </Button>
+          <Button size="sm" variant="ghost" onClick={reset} title="Discard pending chart">
+            <Trash2 className="size-3.5" />
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
 
-          {/* Quick stats */}
-          <div className="mt-14 grid grid-cols-3 gap-6 max-w-md mx-auto">
-            {[
-              { icon: Users,  label: "Employees", val: "Any scale" },
-              { icon: Layers, label: "PDF Pages",  val: "Auto-paged" },
-              { icon: Camera, label: "Photos",     val: "Bulk upload" },
-            ].map(({ icon: Icon, label, val }) => (
-              <div key={label} className="flex flex-col items-center gap-1">
-                <Icon className="size-6 text-primary" />
-                <p className="font-bold text-sm">{val}</p>
-                <p className="text-xs text-muted-foreground">{label}</p>
-              </div>
-            ))}
+export default function DashboardPage() {
+  return (
+    <div className="min-h-screen bg-muted/30 flex flex-col">
+      <AppHeader />
+
+      <main className="flex-1 mx-auto w-full px-4 sm:px-6 py-8 space-y-6">
+
+        {/* Welcome */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight">Welcome</h1>
+            <p className="text-muted-foreground text-sm mt-0.5">
+              Generate professional organization charts from Excel — in minutes.
+            </p>
           </div>
+          <Button className="gap-2 shrink-0" asChild>
+            <Link href="/wizard">Start New Chart <ArrowRight className="size-4" /></Link>
+          </Button>
         </div>
-      </section>
 
-      {/* ── Features ── */}
-      <section className="max-w-5xl mx-auto px-6 py-16">
-        <div className="text-center mb-10">
-          <h2 className="text-2xl font-bold">Everything You Need</h2>
-          <p className="text-muted-foreground mt-2 text-sm">
-            Six core features built for enterprise org chart generation.
-          </p>
-        </div>
-        <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-5">
-          {FEATURES.map(({ icon: Icon, title, desc }) => (
-            <Card key={title} className="hover:shadow-md transition-shadow">
-              <CardHeader>
-                <div className="flex items-center gap-3">
-                  <div className="rounded-lg bg-primary/10 p-2">
-                    <Icon className="size-5 text-primary" />
-                  </div>
-                  <CardTitle className="text-base">{title}</CardTitle>
+        <InProgressBanner />
+
+        {/* Stats */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {STATS.map(({ icon: Icon, label, sub, color }) => (
+            <Card key={sub}>
+              <CardContent className="flex items-center gap-3 py-4">
+                <div className="rounded-lg p-2 bg-muted shrink-0">
+                  <Icon className={`size-5 ${color}`} />
                 </div>
-              </CardHeader>
-              <CardContent>
-                <CardDescription className="text-sm leading-relaxed">{desc}</CardDescription>
+                <div className="min-w-0">
+                  <p className="font-bold text-sm leading-tight truncate">{label}</p>
+                  <p className="text-xs text-muted-foreground">{sub}</p>
+                </div>
               </CardContent>
             </Card>
           ))}
         </div>
-      </section>
 
-      <Separator className="max-w-5xl mx-auto" />
+        <Separator />
 
-      {/* ── Step-by-Step ── */}
-      <section className="max-w-5xl mx-auto px-6 py-16">
-        <div className="text-center mb-10">
-          <h2 className="text-2xl font-bold">How It Works</h2>
-          <p className="text-muted-foreground mt-2 text-sm">Five simple steps from upload to PDF.</p>
-        </div>
-        <div className="space-y-4">
-          {STEPS.map(({ num, icon: Icon, title, desc }) => (
-            <div key={num} className="flex items-start gap-5 rounded-xl border bg-card p-5 hover:border-primary/30 transition-colors">
-              <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-                <span className="text-lg font-black text-primary">{num}</span>
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <Icon className="size-4 text-primary shrink-0" />
-                  <h3 className="font-semibold">{title}</h3>
+        {/* How it works + What you need */}
+        <div className="grid lg:grid-cols-3 gap-6">
+          <Card className="lg:col-span-2">
+            <CardHeader className="pb-3">
+              <CardTitle>How It Works</CardTitle>
+              <CardDescription>Five steps from data to professional PDF.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {STEPS.map(({ num, icon: Icon, title, desc }) => (
+                <div key={num} className="flex items-center gap-4 p-3 rounded-lg border bg-muted/30 hover:bg-muted/60 transition-colors">
+                  <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                    <span className="text-xs font-black text-primary">0{num}</span>
+                  </div>
+                  <Icon className="size-5 text-muted-foreground shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold leading-tight">{title}</p>
+                    <p className="text-xs text-muted-foreground">{desc}</p>
+                  </div>
+                  {num === 5
+                    ? <CheckCircle2 className="size-4 text-primary shrink-0" />
+                    : <ChevronRight className="size-4 text-muted-foreground/40 shrink-0" />}
                 </div>
-                <p className="mt-1 text-sm text-muted-foreground">{desc}</p>
-              </div>
-              <CheckCircle2 className="size-5 text-muted-foreground/40 shrink-0 mt-0.5" />
-            </div>
-          ))}
-        </div>
-      </section>
+              ))}
+            </CardContent>
+          </Card>
 
-      {/* ── CTA ── */}
-      <section className="border-t bg-primary/5 py-16 text-center px-6">
-        <h2 className="text-2xl font-bold">Ready to get started?</h2>
-        <p className="mt-2 text-muted-foreground text-sm mb-8">
-          Build your organization chart in under 5 minutes.
-        </p>
-        <Button size="lg" className="gap-2 px-10 text-base h-12" asChild>
-          <Link href="/wizard">
-            Start Organization Chart Creation
-            <ArrowRight className="size-5" />
-          </Link>
-        </Button>
-      </section>
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base">What You&apos;ll Need</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {[
+                { icon: FileSpreadsheet, label: "Excel file (.xlsx / .xls)", sub: "Columns: No, Name, Reporting Name, Designation", color: "text-emerald-600" },
+                { icon: Images,          label: "Employee photos (JPG)",     sub: "Named after each employee, any size",            color: "text-violet-600" },
+                { icon: Building2,       label: "Company logo (PNG)",        sub: "Appears on every PDF page header",               color: "text-blue-600" },
+              ].map(({ icon: Icon, label, sub, color }) => (
+                <div key={label} className="flex gap-3 items-start">
+                  <div className="size-8 rounded-md bg-muted flex items-center justify-center shrink-0">
+                    <Icon className={`size-4 ${color}`} />
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium leading-tight">{label}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">{sub}</p>
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        </div>
+
+        <Separator />
+
+        {/* Features */}
+        <div>
+          <h2 className="text-lg font-bold mb-4">Features</h2>
+          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
+            {FEATURES.map(({ icon: Icon, title, desc, color, bg }) => (
+              <Card key={title}>
+                <CardContent className="pt-3 pb-3 flex gap-4">
+                  <div className={`size-10 rounded-xl ${bg} flex items-center justify-center shrink-0`}>
+                    <Icon className={`size-5 ${color}`} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-semibold text-sm mb-1">{title}</p>
+                    <p className="text-xs text-muted-foreground leading-relaxed">{desc}</p>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+
+      </main>
+
+      <footer className="border-t bg-background">
+        <div className="mx-auto px-4 sm:px-6 h-11 flex items-center justify-between text-xs text-muted-foreground">
+          <span>OrgChart Generator</span>
+          <span>A4 Landscape · Multi-Page PDF · Confidential</span>
+        </div>
+      </footer>
     </div>
   );
 }

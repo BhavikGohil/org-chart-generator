@@ -1,6 +1,7 @@
 "use client";
 
 import { useWizardStore } from "@/src/store/useWizardStore";
+import AppHeader from "@/src/components/AppHeader";
 import WizardStepper, { STEPS } from "./WizardStepper";
 import WizardNavigation from "./WizardNavigation";
 import CompanyStep  from "@/src/features/company/CompanyStep";
@@ -25,25 +26,14 @@ export default function WizardLayout() {
 
   return (
     <div className="min-h-screen bg-muted/30 flex flex-col">
-      {/* Header */}
-      <header className="bg-card border-b px-6 py-3 flex items-center gap-3 sticky top-0 z-20">
-        <div className="flex items-center gap-2">
-          <div className="size-8 rounded-lg bg-primary flex items-center justify-center">
-            <span className="text-xs font-bold text-primary-foreground">OC</span>
-          </div>
-          <div>
-            <p className="text-sm font-bold leading-none">Org Chart Generator</p>
-            <p className="text-[11px] text-muted-foreground">{STEPS[step - 1].label}</p>
-          </div>
-        </div>
-      </header>
+      <AppHeader subtitle={STEPS[step - 1].label} />
 
       {/* Stepper */}
       <WizardStepper currentStep={step} onStepClick={setStep} />
 
       {/* Step content */}
       <main className="flex-1 overflow-y-auto">
-        <div className="max-w-41xl mx-auto px-4 py-8">
+        <div className="mx-auto w-full px-4 sm:px-6 py-8">
           <StepComponent />
         </div>
       </main>
