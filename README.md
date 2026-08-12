@@ -1,16 +1,20 @@
 # Organization Chart Generator
 
-Enterprise Grade · A4 Landscape · Multi-Page PDF Organization Chart Generator
+### Enterprise-Grade · A4 Landscape · Multi-Page PDF Organization Chart Generator
 
-Generate enterprise organization charts from Excel and export professional multi-page PDF reports — in minutes, not hours.
+Generate professional organization charts from Excel employee hierarchy data and export high-resolution, multi-page PDF reports with company branding and employee photos.
 
-## Live Demo
+Designed as a practical enterprise frontend application demonstrating modern React and Next.js architecture, reusable components, client-side data processing, state management, validation, interactive visualization, and PDF generation.
+
+---
+
+## 🚀 Live Demo
 
 🔗 https://org-chart-generator-ashen.vercel.app/
 
 ---
 
-## Project Preview
+## 📸 Project Preview
 
 ### Home Page
 
@@ -18,11 +22,11 @@ Generate enterprise organization charts from Excel and export professional multi
 
 ### Wizard Flow
 
-![Wizard](./screenshots/wizard.png)
+![Wizard Flow](./screenshots/wizard-flow.png)
 
-### React Flow Organization Chart
+### Interactive Organization Chart
 
-![React Flow Preview](./screenshots/react-flow-preview.png)
+![Interactive Organization Chart](./screenshots/organization-chart.png)
 
 ### PDF Preview
 
@@ -34,269 +38,177 @@ Generate enterprise organization charts from Excel and export professional multi
 
 ---
 
-## Overview
+## 📋 Overview
 
-Organization Chart Generator is an enterprise-grade web application that transforms Excel-based employee hierarchy data into professional multi-page PDF organization charts.
+Organization Chart Generator is a web application that transforms Excel-based employee hierarchy data into professional, printable organization charts.
 
-The application provides a complete guided workflow for:
+The application provides a guided workflow for:
 
-* Company Branding
-* Employee Photo Management
-* Excel Hierarchy Import
-* Organization Chart Visualization
-* PDF Preview
-* High-Resolution PDF Export
+- Company branding
+- Employee photo management
+- Excel hierarchy import
+- Employee data validation
+- Interactive organization chart visualization
+- PDF preview
+- High-resolution multi-page PDF generation
 
-Designed for HR teams, administrators, management teams, and enterprises that need printable organization charts without manually creating diagrams.
+The goal is to simplify a process that is often handled manually using presentation or diagramming tools.
+
+Instead of manually creating and maintaining organization charts, users can provide structured employee data and generate a professional organization chart through a guided workflow.
 
 ---
 
-## Key Features
+## 💡 Why I Built This
 
-### Company Branding
+I built this project to solve a common enterprise requirement: converting employee hierarchy data from Excel into a professional, interactive, and print-ready organization chart.
 
-* Upload company logo (PNG)
-* Company name displayed on every PDF page
-* Persistent branding configuration
+The project was also an opportunity to apply modern frontend engineering practices to a real-world business workflow.
 
-### Employee Photos
+The main engineering goals were:
 
-* Bulk upload JPG/JPEG photos
-* Drag-and-drop support
-* Search uploaded photos
-* Replace existing photos automatically
-* Missing photo detection
+- Build a scalable React and Next.js architecture
+- Create reusable and maintainable UI components
+- Process and validate Excel data on the client side
+- Manage complex multi-step application state
+- Visualize hierarchical employee relationships interactively
+- Generate high-resolution multi-page PDFs
+- Provide a responsive enterprise-style user experience
+- Maintain strong type safety with TypeScript
 
-### Excel Import
+---
 
-Supported formats:
+# ✨ Key Features
 
-* .xlsx
-* .xls
+## 🏢 Company Branding
 
-Required columns:
+- Upload company logo in PNG format
+- Configure company name
+- Display company branding throughout the generated PDF
+- Persist branding configuration during the workflow
 
-| No | Name | Reporting Name | Designation |
-| -- | ---- | -------------- | ----------- |
+---
 
-Features:
+## 👤 Employee Photo Management
 
-* Data validation
-* Instant preview
-* Employee count
-* Error reporting
+- Bulk upload employee photos
+- JPG/JPEG support
+- Drag-and-drop upload
+- Search uploaded photos
+- Replace existing photos automatically
+- Detect employees with missing photos
+- Display photo coverage statistics
 
-### Interactive Organization Chart
+---
+
+## 📊 Excel Import
+
+Supports:
+
+- `.xlsx`
+- `.xls`
+
+### Required Columns
+
+| Column | Description |
+|---|---|
+| No | Employee number |
+| Name | Employee name |
+| Reporting Name | Direct reporting manager |
+| Designation | Employee designation |
+
+### Import Features
+
+- Excel file parsing
+- Data validation
+- Employee count
+- Error reporting
+- Instant data preview
+- Hierarchy relationship processing
+
+---
+
+## 🌳 Interactive Organization Chart
 
 Built using React Flow.
 
-Features:
+### Features
 
-* Zoom
-* Pan
-* Hierarchy visualization
-* Reporting structure mapping
-* Live updates
-
-### PDF Preview
-
-Preview before exporting:
-
-* Overview page
-* Manager-wise pages
-* Employee photos
-* Company branding
-* Page numbering
-
-### Multi-Page PDF Export
-
-Enterprise-quality export:
-
-* A4 Landscape
-* High Resolution
-* Print Friendly
-* Company Branding
-* Employee Photos
-* Auto Pagination
-* Generation Timestamp
+- Interactive hierarchy visualization
+- Zoom
+- Pan
+- Manager-to-employee relationships
+- Dynamic node rendering
+- Live chart updates
+- Visual reporting structure
 
 ---
 
-## How It Works
+## 📄 PDF Preview
 
-### Step 1 — Company Information
+Users can review the generated organization chart before exporting.
 
-* Enter company name
-* Upload PNG logo
+The preview includes:
 
-### Step 2 — Employee Photos
-
-* Upload JPG employee photos
-* Replace existing photos automatically
-
-### Step 3 — Upload Excel File
-
-Upload employee hierarchy file.
-
-Required columns:
-
-* No
-* Name
-* Reporting Name
-* Designation
-
-### Step 4 — Preview & Review
-
-Review:
-
-* Company information
-* Employee statistics
-* Missing photos
-* React Flow chart
-* PDF preview
-
-### Step 5 — Generate PDF
-
-Generate and download a professional multi-page organization chart PDF.
+- Overview page
+- Manager-wise pages
+- Employee photos
+- Company branding
+- Page numbering
+- A4 landscape layout
 
 ---
 
-## Dashboard Statistics
+## 🖨️ Multi-Page PDF Export
 
-The application automatically calculates:
+Generate professional PDF reports with:
 
-* Total Employees
-* Managers
-* Departments
-* Uploaded Photos
-* Missing Photos
-* Photo Coverage %
-
----
-
-## Tech Stack
-
-### Frontend
-
-* Next.js 16
-* React 19
-* TypeScript
-* Tailwind CSS v4
-* shadcn/ui
-
-### State Management
-
-* Zustand
-* Zustand Persist
-
-### Visualization
-
-* React Flow
-
-### Data Processing
-
-* SheetJS (xlsx)
-
-### PDF Generation
-
-* jsPDF
-* html2canvas
-
-### Validation
-
-* Zod
-
-### Notifications
-
-* Sonner Toast
+- A4 Landscape format
+- High-resolution rendering
+- Print-friendly layout
+- Company branding
+- Employee photos
+- Automatic pagination
+- Generation timestamp
+- Multiple organization chart pages
 
 ---
 
-## Project Structure
+# 🧠 Engineering Highlights
+
+This project was designed around several practical frontend engineering concepts.
+
+### Feature-Based Architecture
+
+The application separates functionality into independent feature modules such as:
+
+- Company
+- Employee Photos
+- Excel
+- Preview
+- PDF
+- Wizard
+
+This helps keep business logic and UI functionality organized and maintainable.
+
+### Reusable Components
+
+Common UI and application components are designed for reuse across different parts of the workflow.
+
+### Multi-Step Wizard
+
+The application uses a guided workflow to break a complex process into manageable steps:
 
 ```text
-src/
-├── app/
-├── components/
-├── features/
-│   ├── company/
-│   ├── photos/
-│   ├── excel/
-│   ├── preview/
-│   ├── pdf/
-│   └── wizard/
-├── hooks/
-├── services/
-├── store/
-├── types/
-└── utils/
-```
-
-## Enterprise Features
-
-* Multi-Step Wizard
-* Persisted State
-* Drag-and-Drop Uploads
-* Missing Photo Detection
-* Interactive Org Chart
-* PDF Preview Engine
-* Auto Cleanup After Export
-* Responsive Design
-* Dark Mode Support
-* TypeScript Strict Mode
-* Enterprise Folder Structure
-
----
-
-## Installation
-
-```bash
-git clone <repository-url>
-
-cd organization-chart-generator
-
-npm install
-
-npm run dev
-```
-
-Open:
-
-```bash
-http://localhost:3000
-```
-
----
-
-## Future Enhancements
-
-* Azure Blob Storage Integration
-* Department-Based Filtering
-* Searchable PDF Export
-* Multiple Company Templates
-* Employee Directory Export
-* Role-Based Access Control
-* Cloud Storage Support
-* Shareable PDF Links
-
----
-
-## Author
-
-Bhavik Gohil
-
-UI/UX Designer & Front-End Developer
-
-Specialized in:
-
-* React.js
-* Next.js
-* TypeScript
-* Enterprise Dashboard Applications
-* CRM & ERP Systems
-
----
-
-## License
-
-MIT License
+Company Information
+        ↓
+Employee Photos
+        ↓
+Excel Import
+        ↓
+Data Review
+        ↓
+Organization Chart
+        ↓
+PDF Preview
+        ↓
+PDF Export
