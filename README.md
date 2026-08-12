@@ -212,6 +212,8 @@ Organization Chart
 PDF Preview
         ↓
 PDF Export
+```
+
 ---
 
 # 🏗️ Application Architecture
@@ -257,6 +259,80 @@ jsPDF
     │
     ▼
 Multi-Page PDF
+```
+
+---
+# 🔄 How It Works
+
+## Step 1 — Company Information
+
+Users provide:
+
+- Company name
+- Company logo
+
+The branding information is stored for use throughout the organization chart and PDF export.
+
+---
+
+## Step 2 — Employee Photos
+
+Users can:
+
+- Upload employee photos
+- Upload multiple photos
+- Replace existing photos
+- Search uploaded photos
+
+The application matches employee photos with employee records.
+
+---
+
+## Step 3 — Upload Excel File
+
+Users upload an Excel file containing employee hierarchy information.
+
+---
+
+## Step 4 — Add Dashboard Statistics
+
+```md
+# 📊 Dashboard Statistics
+
+The application automatically calculates useful organization statistics, including:
+
+- Total Employees
+- Managers
+- Departments
+- Uploaded Photos
+- Missing Photos
+- Photo Coverage %
+
+These statistics provide users with a quick overview of the imported organization data before generating the final organization chart.
+
+### Statistics Overview
+
+| Statistic | Description |
+|---|---|
+| Total Employees | Total employees imported from Excel |
+| Managers | Employees with one or more direct reports |
+| Departments | Department information derived from employee data |
+| Uploaded Photos | Successfully matched employee photos |
+| Missing Photos | Employees without an uploaded photo |
+| Photo Coverage | Percentage of employees with photos |
+
+---
+
+### Required Columns
+
+```text
+No
+Name
+Reporting Name
+Designation
+```
+
+---
 
 # 🛠️ Tech Stack
 
@@ -327,6 +403,79 @@ src/
 ├── types/
 │
 └── utils/
+```
+
+### Structure Philosophy
+
+The project uses a feature-oriented structure so that functionality remains grouped by business responsibility instead of placing all components and logic into large shared folders.
+
+For example:
+
+```text
+features/
+├── company/
+├── photos/
+├── excel/
+├── preview/
+├── pdf/
+└── wizard/
+```
+
+This approach makes the application easier to maintain and extend as new features are added.
+
+---
+
+# 🏢 Enterprise-Oriented Features
+
+The project includes several patterns commonly used in enterprise frontend applications:
+
+- Multi-step workflow
+- Feature-based architecture
+- Reusable components
+- Persisted application state
+- Drag-and-drop uploads
+- Excel data processing
+- Data validation
+- Missing photo detection
+- Interactive organization chart
+- PDF preview
+- Multi-page PDF generation
+- A4 landscape export
+- Automatic pagination
+- Responsive design
+- Dark mode support
+- Strict TypeScript configuration
+
+---
+
+# 🎯 Project Highlights
+
+This project demonstrates practical experience with:
+
+- React component architecture
+- Next.js application development
+- TypeScript
+- State management
+- Data validation
+- Excel data processing
+- File handling
+- Interactive data visualization
+- PDF generation
+- Responsive UI development
+- Feature-based project organization
+- Enterprise-oriented frontend architecture
+
+---
+
+## Prerequisites
+
+Make sure you have the following installed:
+
+- Node.js
+- npm
+
+## Clone the Repository
+
 # ⚙️ Installation
 
 ## Prerequisites
@@ -340,68 +489,110 @@ Make sure you have the following installed:
 
 ```bash
 git clone https://github.com/BhavikGohil/org-chart-generator.git
-Navigate to the Project
+```
+
+## Navigate to the Project
+
+```bash
 cd org-chart-generator
-Install Dependencies
+```
+
+## Install Dependencies
+
+```bash
 npm install
-Start Development Server
+```
+
+## Start Development Server
+
+```bash
 npm run dev
+```
 
 Open the application at:
 
+```text
 http://localhost:3000
-🧪 Available Scripts
-Development
+```
+
+---
+# 🧪 Available Scripts
+
+## Development
 
 Start the Next.js development server:
 
+```bash
 npm run dev
-Production Build
+```
+
+## Production Build
 
 Create a production build:
 
+```bash
 npm run build
-Production Server
+```
+
+## Production Server
 
 Start the production application:
 
+```bash
 npm run start
-Lint
+```
+
+## Lint
 
 Run ESLint checks:
 
+```bash
 npm run lint
-🚧 Future Enhancements
+```
+
+---
+# 🚧 Future Enhancements
 
 Potential improvements include:
 
-Azure Blob Storage integration
-Cloud-based employee photo storage
-Department-based filtering
-Searchable PDF export
-Multiple organization chart templates
-Employee directory export
-Role-Based Access Control (RBAC)
-Shareable PDF links
-Additional export formats
-Advanced organization chart customization
-👨‍💻 Author
-Bhavik Gohil
+- Azure Blob Storage integration
+- Cloud-based employee photo storage
+- Department-based filtering
+- Searchable PDF export
+- Multiple organization chart templates
+- Employee directory export
+- Role-Based Access Control (RBAC)
+- Shareable PDF links
+- Additional export formats
+- Advanced organization chart customization
 
-Senior Frontend Engineer
+---
+# 👨‍💻 Author
+
+## Bhavik Gohil
+
+**Senior Frontend Engineer**
 
 React.js • Next.js • TypeScript • Enterprise Web Applications
 
-Areas of Expertise
-React.js
-Next.js
-TypeScript
-JavaScript
-Redux Toolkit
-REST API Integration
-Enterprise Dashboard Applications
-CRM & ERP Applications
-Responsive Web Development
-Profiles
-GitHub: https://github.com/BhavikGohil
-LinkedIn: https://www.linkedin.com/in/bhavik-gohil-390b8bb1/
+### Areas of Expertise
+
+- React.js
+- Next.js
+- TypeScript
+- JavaScript
+- Redux Toolkit
+- REST API Integration
+- Enterprise Dashboard Applications
+- CRM & ERP Applications
+- Responsive Web Development
+
+### Profiles
+
+- GitHub: https://github.com/BhavikGohil
+- LinkedIn: https://www.linkedin.com/in/bhavik-gohil-390b8bb1/
+
+---
+# 📄 License
+
+This project is licensed under the MIT License.
