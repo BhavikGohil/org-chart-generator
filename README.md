@@ -22,11 +22,11 @@ Designed as a practical enterprise frontend application demonstrating modern Rea
 
 ### Wizard Flow
 
-![Wizard Flow](./screenshots/wizard-flow.png)
+![Wizard Flow](./screenshots/wizard.png)
 
 ### Interactive Organization Chart
 
-![Interactive Organization Chart](./screenshots/organization-chart.png)
+![Interactive Organization Chart](./screenshots/react-flow-preview.png)
 
 ### PDF Preview
 
@@ -35,7 +35,6 @@ Designed as a practical enterprise frontend application demonstrating modern Rea
 ### Generated PDF
 
 ![Generated PDF](./screenshots/generated-pdf.png)
-
 ---
 
 ## 📋 Overview
