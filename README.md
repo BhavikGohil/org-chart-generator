@@ -140,6 +140,12 @@ Built using React Flow.
 - Dynamic node rendering
 - Live chart updates
 - Visual reporting structure
+- Company
+- Employee Photos
+- Excel
+- Preview
+- PDF
+- Wizard
 
 ---
 
@@ -292,11 +298,80 @@ The application matches employee photos with employee records.
 
 Users upload an Excel file containing employee hierarchy information.
 
+Supported formats:
+
+- `.xlsx`
+- `.xls`
+
+### Required Columns
+
+| Column | Description |
+|---|---|
+| No | Employee number |
+| Name | Employee name |
+| Reporting Name | Direct reporting manager |
+| Designation | Employee designation |
+
+The application parses and validates the Excel data before continuing to the next step.
+
 ---
 
-## Step 4 — Add Dashboard Statistics
+## Step 4 — Review Data
 
-```md
+Users can review:
+
+- Company information
+- Employee count
+- Manager count
+- Uploaded photos
+- Missing photos
+- Photo coverage
+- Employee hierarchy
+
+---
+
+## Step 5 — Interactive Organization Chart
+
+The validated employee relationships are transformed into an interactive organization chart using React Flow.
+
+Users can:
+
+- Zoom
+- Pan
+- Review reporting relationships
+- Inspect the organization hierarchy
+
+---
+
+## Step 6 — PDF Preview
+
+The application prepares the organization chart for PDF export and provides a preview before generating the final document.
+
+Users can verify:
+
+- Organization hierarchy
+- Employee information
+- Employee photos
+- Company branding
+- Page structure
+- PDF layout
+
+---
+
+## Step 7 — Generate PDF
+
+The application generates a high-resolution, multi-page A4 landscape PDF containing:
+
+- Company branding
+- Organization hierarchy
+- Employee photos
+- Page numbers
+- Generation timestamp
+
+The generated PDF can then be downloaded for printing or sharing.
+
+---
+
 # 📊 Dashboard Statistics
 
 The application automatically calculates useful organization statistics, including:
@@ -320,17 +395,6 @@ These statistics provide users with a quick overview of the imported organizatio
 | Uploaded Photos | Successfully matched employee photos |
 | Missing Photos | Employees without an uploaded photo |
 | Photo Coverage | Percentage of employees with photos |
-
----
-
-### Required Columns
-
-```text
-No
-Name
-Reporting Name
-Designation
-```
 
 ---
 
@@ -394,7 +458,6 @@ src/
 │   ├── pdf/
 │   └── wizard/
 │
-├── hooks/
 │
 ├── services/
 │
@@ -466,15 +529,6 @@ This project demonstrates practical experience with:
 - Enterprise-oriented frontend architecture
 
 ---
-
-## Prerequisites
-
-Make sure you have the following installed:
-
-- Node.js
-- npm
-
-## Clone the Repository
 
 # ⚙️ Installation
 
@@ -555,8 +609,7 @@ npm run lint
 
 Potential improvements include:
 
-- Azure Blob Storage integration
-- Cloud-based employee photo storage
+- Cloud-based employee photo storage using Azure Blob Storage
 - Department-based filtering
 - Searchable PDF export
 - Multiple organization chart templates
