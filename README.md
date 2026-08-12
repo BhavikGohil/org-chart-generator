@@ -35,6 +35,7 @@ Designed as a practical enterprise frontend application demonstrating modern Rea
 ### Generated PDF
 
 ![Generated PDF](./screenshots/generated-pdf.png)
+
 ---
 
 ## 📋 Overview
