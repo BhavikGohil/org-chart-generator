@@ -10,7 +10,7 @@ Designed as a practical enterprise frontend application demonstrating modern Rea
 
 ## 🚀 Live Demo
 
-🔗 https://org-chart-generator-ashen.vercel.app/
+🔗 [https://org-chart-generator-ashen.vercel.app/](https://org-chart-generator-ashen.vercel.app/)
 
 ---
 
@@ -212,3 +212,196 @@ Organization Chart
 PDF Preview
         ↓
 PDF Export
+---
+
+# 🏗️ Application Architecture
+
+The application follows a feature-oriented frontend architecture designed to keep business functionality modular, reusable, and maintainable.
+
+### High-Level Data Flow
+
+```text
+Excel File
+    │
+    ▼
+SheetJS Parsing
+    │
+    ▼
+Data Validation
+    │
+    ▼
+Zod Validation
+    │
+    ▼
+Application State
+    │
+    ▼
+Zustand
+    │
+    ├───────────────┐
+    ▼               ▼
+React Components   Employee Data
+    │               │
+    ▼               ▼
+React Flow      Organization
+Visualization      Hierarchy
+    │
+    ▼
+PDF Preview
+    │
+    ▼
+html2canvas
+    │
+    ▼
+jsPDF
+    │
+    ▼
+Multi-Page PDF
+
+# 🛠️ Tech Stack
+
+## Frontend
+
+- Next.js 16
+- React 19
+- TypeScript
+- Tailwind CSS v4
+- shadcn/ui
+
+## State Management
+
+- Zustand
+- Zustand Persist
+
+## Visualization
+
+- React Flow
+
+## Data Processing
+
+- SheetJS (`xlsx`)
+
+## Validation
+
+- Zod
+
+## PDF Generation
+
+- jsPDF
+- html2canvas
+
+## Notifications
+
+- Sonner
+
+## Development Tools
+
+- Git
+- GitHub
+- Visual Studio Code
+
+---
+
+# 📁 Project Structure
+
+```text
+src/
+├── app/
+│
+├── components/
+│
+├── features/
+│   ├── company/
+│   ├── photos/
+│   ├── excel/
+│   ├── preview/
+│   ├── pdf/
+│   └── wizard/
+│
+├── hooks/
+│
+├── services/
+│
+├── store/
+│
+├── types/
+│
+└── utils/
+# ⚙️ Installation
+
+## Prerequisites
+
+Make sure you have the following installed:
+
+- Node.js
+- npm
+
+## Clone the Repository
+
+```bash
+git clone https://github.com/BhavikGohil/org-chart-generator.git
+Navigate to the Project
+cd org-chart-generator
+Install Dependencies
+npm install
+Start Development Server
+npm run dev
+
+Open the application at:
+
+http://localhost:3000
+🧪 Available Scripts
+Development
+
+Start the Next.js development server:
+
+npm run dev
+Production Build
+
+Create a production build:
+
+npm run build
+Production Server
+
+Start the production application:
+
+npm run start
+Lint
+
+Run ESLint checks:
+
+npm run lint
+🚧 Future Enhancements
+
+Potential improvements include:
+
+Azure Blob Storage integration
+Cloud-based employee photo storage
+Department-based filtering
+Searchable PDF export
+Multiple organization chart templates
+Employee directory export
+Role-Based Access Control (RBAC)
+Shareable PDF links
+Additional export formats
+Advanced organization chart customization
+👨‍💻 Author
+Bhavik Gohil
+
+Senior Frontend Engineer
+
+React.js • Next.js • TypeScript • Enterprise Web Applications
+
+Areas of Expertise
+React.js
+Next.js
+TypeScript
+JavaScript
+Redux Toolkit
+REST API Integration
+Enterprise Dashboard Applications
+CRM & ERP Applications
+Responsive Web Development
+Profiles
+GitHub: https://github.com/BhavikGohil
+LinkedIn: https://www.linkedin.com/in/bhavik-gohil-390b8bb1/
