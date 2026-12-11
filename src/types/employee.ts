@@ -37,9 +37,10 @@ export interface EmployeeNodeData {
   id: string;
   name: string;
   title: string;
-  department?: string;
-  isSelected?: boolean;
-  hasChildren?: boolean;
-  collapsed?: boolean;
+  department: string;
+  photo?: string;
+  isSelected: boolean;
+  hasChildren: boolean;
+  collapsed: boolean;
   onToggle?: (nodeId: string) => void;
 }

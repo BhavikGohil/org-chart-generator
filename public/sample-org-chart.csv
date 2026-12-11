@@ -1,0 +1,69 @@
+﻿Name,Reports_To,Title,Unique_ID,Master_Shape,Level
+Alex Morgan,,Founder,1,Executive,1
+Daniel Wilson,Alex Morgan,CEO,2,Executive,2
+Ryan Anderson,Daniel Wilson,VP - Technology,3,Manager,3
+Michael Carter,Ryan Anderson,Technical Project Manager,4,Manager,4
+James Mitchell,Ryan Anderson,Sr. Solution Architect & Project Manager,5,Manager,4
+Robert Taylor,Ryan Anderson,Technical Manager,6,Manager,4
+David Thompson,Ryan Anderson,Associate Software Architect,7,Position,4
+Chris Martin,Ryan Anderson,Sr. Software Engineer,8,Position,4
+Matthew Davis,Ryan Anderson,QA Manager,9,Manager,4
+Andrew Clark,Ryan Anderson,Cloud and Infrastructure Lead,10,Position,4
+Kevin Lewis,Ryan Anderson,Cloud and Infrastructure Lead,11,Position,4
+Brian Walker,Ryan Anderson,Cloud & Infrastructure Services Specialist,12,Position,4
+Jason Hall,Ryan Anderson,Power Platform Specialist,13,Position,4
+Steven Allen,Ryan Anderson,Power Platform Specialist,14,Position,4
+Emily Johnson,Daniel Wilson,Digital Marketing Manager,15,Manager,3
+Olivia Brown,Daniel Wilson,Business Development Manager,16,Manager,3
+Sophia Miller,Daniel Wilson,Business Development Manager,17,Manager,3
+Emma Garcia,Daniel Wilson,Assistant Manager - Accounts & Finance,18,Manager,3
+Isabella Martinez,Daniel Wilson,HR Business Partner,19,Position,3
+Ava Robinson,Isabella Martinez,Talent Acquisition Specialist,20,Position,4
+Jacob Young,Ryan Anderson,Technical Lead,21,Position,4
+Ethan King,Jacob Young,Trainee - Software Engineer,22,Position,5
+Noah Wright,Ryan Anderson,Software Engineer,23,Position,4
+Liam Scott,Ryan Anderson,Sr. UI Designer,24,Position,4
+Mason Green,Ryan Anderson,Software Engineer,25,Position,4
+Logan Baker,Ryan Anderson,Sr. Software Engineer,26,Position,4
+Lucas Adams,Ryan Anderson,Software Engineer,27,Position,4
+Benjamin Nelson,Ryan Anderson,Frontend Developer,28,Position,4
+Henry Hill,Ryan Anderson,Software Engineer,29,Position,4
+Samuel Turner,Ryan Anderson,Software Engineer,30,Position,4
+Charlotte Evans,Michael Carter,Test Engineer,31,Position,5
+Amelia Collins,Michael Carter,Team Lead,32,Position,5
+Harper Edwards,Michael Carter,Technical Lead,33,Position,5
+Elijah Stewart,James Mitchell,Software Architect,34,Position,5
+Oliver Morris,James Mitchell,Software Engineer,35,Position,5
+William Rogers,James Mitchell,Sr. Software Engineer,36,Position,5
+Alexander Reed,James Mitchell,Software Engineer,37,Position,5
+Daniel Cook,James Mitchell,Software Engineer,38,Position,5
+Gabriel Morgan,James Mitchell,Software Engineer,39,Position,5
+Sebastian Bell,James Mitchell,Sr. Software Engineer,40,Position,5
+Victoria Murphy,James Mitchell,Sr. Test Engineer,41,Position,5
+Grace Bailey,James Mitchell,QA Leader,42,Position,5
+Chloe Cooper,James Mitchell,QA Leader,43,Position,5
+Lily Richardson,James Mitchell,Jr. Software Engineer,44,Position,5
+Zoe Cox,Robert Taylor,Sr. Software Engineer,45,Position,5
+Nathan Howard,David Thompson,Software Engineer,46,Position,5
+Aaron Ward,David Thompson,Android Developer,47,Position,5
+Dylan Peterson,David Thompson,Scrum Master,48,Position,5
+Caleb Gray,David Thompson,Software Engineer,49,Position,5
+Hannah James,David Thompson,DevOps Engineer,50,Position,5
+Isaac Watson,David Thompson,Software Engineer,51,Position,5
+Leo Brooks,David Thompson,Android Developer,52,Position,5
+Julian Kelly,David Thompson,Sr. DevOps Engineer,53,Position,5
+Stella Sanders,David Thompson,QA Leader,54,Position,5
+Owen Price,David Thompson,Technical Lead,55,Position,5
+Jack Bennett,David Thompson,Software Engineer,56,Position,5
+Luke Wood,David Thompson,Sr. Software Engineer,57,Position,5
+Mia Barnes,David Thompson,Sr. Test Engineer,58,Position,5
+Ella Ross,David Thompson,Sr. Test Engineer,59,Position,5
+Wyatt Henderson,David Thompson,Jr. Software Engineer,60,Position,5
+Scarlett Coleman,David Thompson,Flutter Developer,61,Position,5
+Evelyn Jenkins,David Thompson,Flutter Developer,62,Position,5
+Layla Perry,Robert Taylor,Jr. Test Engineer,63,Position,5
+Nora Powell,Robert Taylor,Sr. Test Engineer,64,Position,5
+Aaron Long,Andrew Clark,Cloud & Infrastructure Services Specialist,65,Position,5
+Thomas Patterson,Kevin Lewis,Cloud & Infrastructure Services Specialist,66,Position,5
+Ruby Hughes,Brian Walker,Jr. Cloud Engineer,67,Position,5
+Oscar Flores,Isabella Martinez,Office Boy,68,Position,4

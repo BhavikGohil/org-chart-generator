@@ -58,7 +58,7 @@ export default function CompanyStep() {
             <Label htmlFor="company-name">Name *</Label>
             <Input
               id="company-name"
-              placeholder="e.g. Vedlogic Technologies"
+              placeholder="e.g. Information Technologies"
               value={nameVal}
               onChange={(e) => handleNameChange(e.target.value)}
             />

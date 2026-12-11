@@ -2,6 +2,8 @@
  * Generates the org-chart HTML shared by the export (PDF) and preview routes.
  */
 
+import { normalizeName } from "../utils/normalizeName";
+
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 export interface EmployeeInput {
@@ -25,12 +27,20 @@ function buildTree(employees: EmployeeInput[]): TreeNode[] {
   const roots: TreeNode[] = [];
 
   employees.forEach((e) =>
-    map.set(e.name, { id: e.uniqueId, name: e.name, title: e.title, children: [] })
+    map.set(e.name, {
+      id: e.uniqueId,
+      name: e.name,
+      title: e.title,
+      children: [],
+    }),
   );
   employees.forEach((e) => {
     const node = map.get(e.name);
     if (!node) return;
-    if (!e.reportsTo) { roots.push(node); return; }
+    if (!e.reportsTo) {
+      roots.push(node);
+      return;
+    }
     const parent = map.get(e.reportsTo);
     if (parent) parent.children.push(node);
     else roots.push(node);
@@ -41,15 +51,25 @@ function buildTree(employees: EmployeeInput[]): TreeNode[] {
 // ─── HTML rendering ──────────────────────────────────────────────────────────
 
 function initials(name: string): string {
-  return name.split(/\s+/).filter(Boolean).slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() ?? "").join("");
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? "")
+    .join("");
 }
 
-function nodeHtml(node: TreeNode, isRoot: boolean, photoMap: Map<string, string>): string {
-  const photo = photoMap.get(node.name.replace(/\s+/g, " ").trim().toLowerCase());
+function nodeHtml(
+  node: TreeNode,
+  isRoot: boolean,
+  photoMap: Map<string, string>,
+): string {
+  const photo = photoMap.get(normalizeName(node.name));
+
   const avatar = photo
     ? `<img class="avatar${isRoot ? " avatar-root" : ""}" src="${photo}" alt="${node.name}" />`
     : `<div class="avatar${isRoot ? " avatar-root" : ""}">${initials(node.name)}</div>`;
+
   return `
     <div class="card${isRoot ? " card-root" : ""}">
       ${avatar}
@@ -74,12 +94,15 @@ function treeHtml(
 
   const useGrid = kids.length > MAX_COLS;
   const children = useGrid
-    ? `<div class="branch-grid">${kids.map((c) =>
-        `<div class="grid-item">${treeHtml(c, false, photoMap, maxDepth, depth + 1)}</div>`
-      ).join("")}</div>`
-    : `<div class="branch-children">${kids.map((c) =>
-        treeHtml(c, false, photoMap, maxDepth, depth + 1)
-      ).join("")}</div>`;
+    ? `<div class="branch-grid">${kids
+        .map(
+          (c) =>
+            `<div class="grid-item">${treeHtml(c, false, photoMap, maxDepth, depth + 1)}</div>`,
+        )
+        .join("")}</div>`
+    : `<div class="branch-children">${kids
+        .map((c) => treeHtml(c, false, photoMap, maxDepth, depth + 1))
+        .join("")}</div>`;
 
   return `<div class="entry">${nodeHtml(node, isRoot, photoMap)}${children}</div>`;
 }
@@ -109,25 +132,39 @@ function effectiveDepth(roots: TreeNode[], maxDepth: number): number {
   return max;
 }
 
-function calcScale(roots: TreeNode[], maxDepth: number, availW: number, availH: number): string {
+function calcScale(
+  roots: TreeNode[],
+  maxDepth: number,
+  availW: number,
+  availH: number,
+): string {
   const NODE_SLOT = 135;
-  const CARD_H    = 108;
-  const CONN_H    = 42;
+  const CARD_H = 108;
+  const CONN_H = 42;
 
-  const cols    = widestCols(roots, maxDepth);
-  const depth   = effectiveDepth(roots, maxDepth);
+  const cols = widestCols(roots, maxDepth);
+  const depth = effectiveDepth(roots, maxDepth);
   const naturalW = cols * NODE_SLOT;
   const naturalH = (depth + 1) * CARD_H + depth * CONN_H;
 
-  const scale = Math.min(availW / naturalW, availH / Math.max(naturalH, CARD_H), 3.5);
+  const scale = Math.min(
+    availW / naturalW,
+    availH / Math.max(naturalH, CARD_H),
+    3.5,
+  );
   return Math.max(0.25, scale).toFixed(4);
 }
 
 // ─── Page HTML ───────────────────────────────────────────────────────────────
 
 function pageHtml(
-  logo: string, company: string, title: string,
-  chart: string, pageNum: number, total: number, scale: string,
+  logo: string,
+  company: string,
+  title: string,
+  chart: string,
+  pageNum: number,
+  total: number,
+  scale: string,
 ): string {
   return `
   <div class="page">
@@ -337,24 +374,41 @@ export function generateOrgChartHtml(opts: OrgChartHtmlOptions): string {
   // The most constrained page (most employees) determines the scale.
   const allScales = [
     parseFloat(calcScale(roots, 1, AVAIL_W, AVAIL_H)),
-    ...subtreeRoots.map((sr) => parseFloat(calcScale([sr], 1, AVAIL_W, AVAIL_H))),
+    ...subtreeRoots.map((sr) =>
+      parseFloat(calcScale([sr], 1, AVAIL_W, AVAIL_H)),
+    ),
   ];
   const globalScale = Math.max(0.25, Math.min(...allScales)).toFixed(4);
 
-  const overviewChart = roots.map((r) => treeHtml(r, true, photoMap, 1, 0)).join("");
+  const overviewChart = roots
+    .map((r) => treeHtml(r, true, photoMap, 1, 0))
+    .join("");
   const overviewTitle = `${roots[0]?.name ?? companyName} | Full Leadership Structure`;
 
   const pages: string[] = [
-    pageHtml(logoUri, companyName, overviewTitle, overviewChart, 1, totalPages, globalScale),
+    pageHtml(
+      logoUri,
+      companyName,
+      overviewTitle,
+      overviewChart,
+      1,
+      totalPages,
+      globalScale,
+    ),
   ];
 
   subtreeRoots.forEach((sr, i) => {
-    pages.push(pageHtml(
-      logoUri, companyName,
-      `${sr.name} | ${sr.title}`,
-      treeHtml(sr, true, photoMap, 1, 0),
-      i + 2, totalPages, globalScale,
-    ));
+    pages.push(
+      pageHtml(
+        logoUri,
+        companyName,
+        `${sr.name} | ${sr.title}`,
+        treeHtml(sr, true, photoMap, 1, 0),
+        i + 2,
+        totalPages,
+        globalScale,
+      ),
+    );
   });
 
   return `<!DOCTYPE html>

@@ -3,14 +3,28 @@
 import { useState, useMemo } from "react";
 import { useDropzone } from "react-dropzone";
 import {
-  Eye, Users, Camera, AlertTriangle, Building2, Upload,
-  Search, ChevronLeft, ChevronRight, ZoomIn, ZoomOut
+  Eye,
+  Users,
+  Camera,
+  AlertTriangle,
+  Building2,
+  Upload,
+  Search,
+  ChevronLeft,
+  ChevronRight,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { useWizardStore, getMissingPhotos } from "@/src/store/useWizardStore";
 import OrgChart from "@/src/components/org-chart/OrgChart";
@@ -21,10 +35,19 @@ import { getManagerIds } from "@/src/lib/hierarchy/getManagerIds";
 import { compressImage } from "@/src/utils/compressImage";
 import type { Employee } from "@/src/types/employee";
 import type { PhotoEntry } from "@/src/store/useWizardStore";
+import { normalizeName } from "@/src/utils/normalizeName";
 
 // ─── Stats card ───────────────────────────────────────────────────────────────
-function StatCard({ icon: Icon, label, value, color = "text-primary" }: {
-  icon: React.ElementType; label: string; value: string | number; color?: string;
+function StatCard({
+  icon: Icon,
+  label,
+  value,
+  color = "text-primary",
+}: {
+  icon: React.ElementType;
+  label: string;
+  value: string | number;
+  color?: string;
 }) {
   return (
     <Card>
@@ -48,7 +71,7 @@ function MissingPhotosSection({ missing }: { missing: Employee[] }) {
     setUploading(emp.name);
     try {
       const dataUrl = await compressImage(file);
-      const name = emp.name.replace(/\s+/g, " ").trim().toLowerCase();
+      const name = normalizeName(emp.name);
       addPhotos([{ name, dataUrl }]);
       toast.success(`Photo added for ${emp.name}.`);
     } catch {
@@ -67,7 +90,11 @@ function MissingPhotosSection({ missing }: { missing: Employee[] }) {
     return (
       <div className="flex items-center gap-3 py-2.5 border-b last:border-0">
         <div className="size-9 rounded-full bg-muted flex items-center justify-center text-xs font-bold text-muted-foreground shrink-0">
-          {emp.name.split(" ").slice(0, 2).map((w) => w[0]?.toUpperCase()).join("")}
+          {emp.name
+            .split(" ")
+            .slice(0, 2)
+            .map((w) => w[0]?.toUpperCase())
+            .join("")}
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-sm font-medium truncate">{emp.name}</p>
@@ -89,7 +116,9 @@ function MissingPhotosSection({ missing }: { missing: Employee[] }) {
       <Card className="border-green-200 bg-green-50 dark:bg-green-950/30">
         <CardContent className="flex items-center gap-3 py-4">
           <Camera className="size-6 text-green-600" />
-          <p className="font-medium text-green-800 dark:text-green-300">All employees have photos!</p>
+          <p className="font-medium text-green-800 dark:text-green-300">
+            All employees have photos!
+          </p>
         </CardContent>
       </Card>
     );
@@ -102,10 +131,14 @@ function MissingPhotosSection({ missing }: { missing: Employee[] }) {
           <AlertTriangle className="size-5" />
           Missing Photos ({missing.length})
         </CardTitle>
-        <CardDescription>Upload a photo for each employee below.</CardDescription>
+        <CardDescription>
+          Upload a photo for each employee below.
+        </CardDescription>
       </CardHeader>
       <CardContent>
-        {missing.map((emp) => <DropRow key={emp.uniqueId} emp={emp} />)}
+        {missing.map((emp) => (
+          <DropRow key={emp.uniqueId} emp={emp} />
+        ))}
       </CardContent>
     </Card>
   );
@@ -115,13 +148,17 @@ function MissingPhotosSection({ missing }: { missing: Employee[] }) {
 const PAGE_SIZE = 10;
 function EmployeeTable({ employees }: { employees: Employee[] }) {
   const [search, setSearch] = useState("");
-  const [page, setPage]     = useState(1);
+  const [page, setPage] = useState(1);
 
-  const filtered = useMemo(() =>
-    employees.filter((e) =>
-      e.name.toLowerCase().includes(search.toLowerCase()) ||
-      e.title.toLowerCase().includes(search.toLowerCase())
-    ), [employees, search]);
+  const filtered = useMemo(
+    () =>
+      employees.filter(
+        (e) =>
+          e.name.toLowerCase().includes(search.toLowerCase()) ||
+          e.title.toLowerCase().includes(search.toLowerCase()),
+      ),
+    [employees, search],
+  );
 
   const total = Math.ceil(filtered.length / PAGE_SIZE);
   const slice = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -132,7 +169,9 @@ function EmployeeTable({ employees }: { employees: Employee[] }) {
         <div className="flex items-center justify-between gap-4">
           <div>
             <CardTitle>Employee Table</CardTitle>
-            <CardDescription>{filtered.length} of {employees.length} employees</CardDescription>
+            <CardDescription>
+              {filtered.length} of {employees.length} employees
+            </CardDescription>
           </div>
           <div className="relative w-56">
             <Search className="absolute left-2.5 top-2.5 size-3.5 text-muted-foreground" />
@@ -140,7 +179,10 @@ function EmployeeTable({ employees }: { employees: Employee[] }) {
               placeholder="Search…"
               className="pl-8 h-8 text-sm"
               value={search}
-              onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
             />
           </div>
         </div>
@@ -149,31 +191,58 @@ function EmployeeTable({ employees }: { employees: Employee[] }) {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b bg-muted/50">
-              <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">#</th>
-              <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">Name</th>
-              <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">Designation</th>
-              <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">Reports To</th>
+              <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">
+                #
+              </th>
+              <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">
+                Name
+              </th>
+              <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">
+                Designation
+              </th>
+              <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">
+                Reports To
+              </th>
             </tr>
           </thead>
           <tbody>
             {slice.map((emp, i) => (
-              <tr key={emp.uniqueId} className="border-b last:border-0 hover:bg-muted/30">
-                <td className="px-4 py-2 text-muted-foreground">{(page - 1) * PAGE_SIZE + i + 1}</td>
+              <tr
+                key={emp.uniqueId}
+                className="border-b last:border-0 hover:bg-muted/30"
+              >
+                <td className="px-4 py-2 text-muted-foreground">
+                  {(page - 1) * PAGE_SIZE + i + 1}
+                </td>
                 <td className="px-4 py-2 font-medium">{emp.name}</td>
                 <td className="px-4 py-2 text-muted-foreground">{emp.title}</td>
-                <td className="px-4 py-2 text-muted-foreground">{emp.reportsTo || "—"}</td>
+                <td className="px-4 py-2 text-muted-foreground">
+                  {emp.reportsTo || "—"}
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
         {total > 1 && (
           <div className="flex items-center justify-between px-4 py-3 border-t">
-            <span className="text-xs text-muted-foreground">Page {page} of {total}</span>
+            <span className="text-xs text-muted-foreground">
+              Page {page} of {total}
+            </span>
             <div className="flex gap-2">
-              <Button size="icon-sm" variant="outline" onClick={() => setPage((p) => p - 1)} disabled={page === 1}>
+              <Button
+                size="icon-sm"
+                variant="outline"
+                onClick={() => setPage((p) => p - 1)}
+                disabled={page === 1}
+              >
                 <ChevronLeft className="size-3.5" />
               </Button>
-              <Button size="icon-sm" variant="outline" onClick={() => setPage((p) => p + 1)} disabled={page === total}>
+              <Button
+                size="icon-sm"
+                variant="outline"
+                onClick={() => setPage((p) => p + 1)}
+                disabled={page === total}
+              >
                 <ChevronRight className="size-3.5" />
               </Button>
             </div>
@@ -186,13 +255,19 @@ function EmployeeTable({ employees }: { employees: Employee[] }) {
 
 // ─── PDF Preview ──────────────────────────────────────────────────────────────
 function PdfPreviewSection({
-  employees, companyName, logoDataUrl, photos,
+  employees,
+  companyName,
+  logoDataUrl,
+  photos,
 }: {
-  employees: Employee[]; companyName: string; logoDataUrl: string; photos: PhotoEntry[];
+  employees: Employee[];
+  companyName: string;
+  logoDataUrl: string;
+  photos: PhotoEntry[];
 }) {
   const [iframeSrc, setIframeSrc] = useState<string | null>(null);
-  const [loading, setLoading]     = useState(false);
-  const [zoom, setZoom]           = useState(100);
+  const [loading, setLoading] = useState(false);
+  const [zoom, setZoom] = useState(100);
 
   const loadPreview = async () => {
     setLoading(true);
@@ -205,8 +280,11 @@ function PdfPreviewSection({
       if (!res.ok) throw new Error(await res.text());
       const html = await res.text();
       const blob = new Blob([html], { type: "text/html" });
-      const url  = URL.createObjectURL(blob);
-      setIframeSrc((prev) => { if (prev) URL.revokeObjectURL(prev); return url; });
+      const url = URL.createObjectURL(blob);
+      setIframeSrc((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return url;
+      });
     } catch {
       toast.error("Preview generation failed.");
     } finally {
@@ -220,14 +298,26 @@ function PdfPreviewSection({
         <div className="flex items-center justify-between gap-4">
           <div>
             <CardTitle>PDF Preview</CardTitle>
-            <CardDescription>See all pages as they will appear in the final PDF.</CardDescription>
+            <CardDescription>
+              See all pages as they will appear in the final PDF.
+            </CardDescription>
           </div>
           <div className="flex items-center gap-2">
-            <Button size="sm" variant="outline" onClick={() => setZoom((z) => Math.max(50, z - 25))}>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setZoom((z) => Math.max(50, z - 25))}
+            >
               <ZoomOut className="size-3.5" />
             </Button>
-            <span className="text-xs w-10 text-center font-medium">{zoom}%</span>
-            <Button size="sm" variant="outline" onClick={() => setZoom((z) => Math.min(150, z + 25))}>
+            <span className="text-xs w-10 text-center font-medium">
+              {zoom}%
+            </span>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setZoom((z) => Math.min(150, z + 25))}
+            >
               <ZoomIn className="size-3.5" />
             </Button>
             <Button size="sm" onClick={loadPreview} disabled={loading}>
@@ -255,7 +345,9 @@ function PdfPreviewSection({
         ) : (
           <div className="flex flex-col items-center justify-center py-16 text-muted-foreground gap-3">
             <Eye className="size-12 opacity-30" />
-            <p className="text-sm">Click "Load Preview" to render the chart</p>
+            <p className="text-sm">
+              Click &quot;Load Preview&quot; to render the chart
+            </p>
           </div>
         )}
       </CardContent>
@@ -266,27 +358,38 @@ function PdfPreviewSection({
 // ─── Main component ───────────────────────────────────────────────────────────
 export default function PreviewStep() {
   const { companyName, logoDataUrl, employees, photos } = useWizardStore();
-  const [searchTerm, setSearchTerm]         = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
   const [collapsedNodes, setCollapsedNodes] = useState<string[]>([]);
 
-  const missing  = useMemo(() => getMissingPhotos(employees, photos), [employees, photos]);
+  const missing = useMemo(
+    () => getMissingPhotos(employees, photos),
+    [employees, photos],
+  );
   const hierarchy = useMemo(() => buildHierarchy(employees), [employees]);
 
   const handleToggle = (id: string) =>
     setCollapsedNodes((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
     );
 
   const { nodes, edges } = useMemo(() => {
-    const flow = treeToFlow(hierarchy, searchTerm, collapsedNodes, handleToggle);
+    const flow = treeToFlow(
+      hierarchy,
+      searchTerm,
+      collapsedNodes,
+      handleToggle,
+      photos,
+    );
     return getLayoutedElements(flow.nodes, flow.edges);
-  }, [hierarchy, searchTerm, collapsedNodes]);
+  }, [hierarchy, searchTerm, collapsedNodes, photos]);
 
-  const managers  = useMemo(
-    () => employees.filter((e) => employees.some((x) => x.reportsTo === e.name)),
-    [employees]
+  const managers = useMemo(
+    () =>
+      employees.filter((e) => employees.some((x) => x.reportsTo === e.name)),
+    [employees],
   );
-  const depts    = new Set(employees.map((e) => e.department).filter(Boolean)).size;
+  const depts = new Set(employees.map((e) => e.department).filter(Boolean))
+    .size;
   const coverage = employees.length
     ? Math.round(((employees.length - missing.length) / employees.length) * 100)
     : 0;
@@ -305,11 +408,17 @@ export default function PreviewStep() {
 
       {/* Company info */}
       <Card>
-        <CardHeader><CardTitle>Company Information</CardTitle></CardHeader>
+        <CardHeader>
+          <CardTitle>Company Information</CardTitle>
+        </CardHeader>
         <CardContent className="flex items-center gap-6">
           {logoDataUrl && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={logoDataUrl} alt="logo" className="h-14 object-contain rounded" />
+            <img
+              src={logoDataUrl}
+              alt="logo"
+              className="h-14 object-contain rounded"
+            />
           )}
           <div>
             <p className="text-xs text-muted-foreground">Company Name</p>
@@ -320,12 +429,41 @@ export default function PreviewStep() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
-        <StatCard icon={Users}         label="Total Employees" value={employees.length} />
-        <StatCard icon={Camera}        label="With Photo"      value={employees.length - missing.length} color="text-green-600" />
-        <StatCard icon={AlertTriangle} label="Missing Photos"  value={missing.length}   color="text-yellow-600" />
-        <StatCard icon={Camera}        label="Photo Coverage"  value={`${coverage}%`}   color="text-blue-600" />
-        <StatCard icon={Building2}     label="Departments"     value={depts}            color="text-purple-600" />
-        <StatCard icon={Users}         label="Managers"        value={managers.length}  color="text-orange-600" />
+        <StatCard
+          icon={Users}
+          label="Total Employees"
+          value={employees.length}
+        />
+        <StatCard
+          icon={Camera}
+          label="With Photo"
+          value={employees.length - missing.length}
+          color="text-green-600"
+        />
+        <StatCard
+          icon={AlertTriangle}
+          label="Missing Photos"
+          value={missing.length}
+          color="text-yellow-600"
+        />
+        <StatCard
+          icon={Camera}
+          label="Photo Coverage"
+          value={`${coverage}%`}
+          color="text-blue-600"
+        />
+        <StatCard
+          icon={Building2}
+          label="Departments"
+          value={depts}
+          color="text-purple-600"
+        />
+        <StatCard
+          icon={Users}
+          label="Managers"
+          value={managers.length}
+          color="text-orange-600"
+        />
       </div>
 
       <Separator />
@@ -338,7 +476,9 @@ export default function PreviewStep() {
       <Card>
         <CardHeader>
           <CardTitle>Organization Chart</CardTitle>
-          <CardDescription>Interactive preview — click nodes to expand/collapse.</CardDescription>
+          <CardDescription>
+            Interactive preview — click nodes to expand/collapse.
+          </CardDescription>
         </CardHeader>
         <CardContent className="p-0">
           <div className="p-4">

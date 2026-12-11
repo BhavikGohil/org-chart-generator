@@ -7,7 +7,7 @@ export async function POST(req: Request) {
   try {
     const {
       employees,
-      companyName = "Vedlogic Technologies",
+      companyName = "Information Technologies",
       logoDataUrl,
       photos = [],
     } = await req.json() as {
