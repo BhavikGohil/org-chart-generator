@@ -2,7 +2,7 @@
 
 ### Enterprise-Grade · A4 Landscape · Multi-Page PDF Organization Chart Generator
 
-Generate professional organization charts from Excel employee hierarchy data and export high-resolution, multi-page PDF reports with company branding and employee photos.
+Generate professional organization charts from Excel and CSV employee hierarchy data and export high-resolution, multi-page PDF reports with company branding and employee photos.
 
 Designed as a practical enterprise frontend application demonstrating modern React and Next.js architecture, reusable components, client-side data processing, state management, validation, interactive visualization, and PDF generation.
 
@@ -40,14 +40,15 @@ Designed as a practical enterprise frontend application demonstrating modern Rea
 
 ## 📋 Overview
 
-Organization Chart Generator is a web application that transforms Excel-based employee hierarchy data into professional, printable organization charts.
+Organization Chart Generator is a web application that transforms Excel and CSV-based employee hierarchy data into professional, printable organization charts.
 
 The application provides a guided workflow for:
 
 - Company branding
 - Employee photo management
-- Excel hierarchy import
+- Excel and CSV hierarchy import
 - Employee data validation
+- Automatic employee photo matching
 - Interactive organization chart visualization
 - PDF preview
 - High-resolution multi-page PDF generation
@@ -60,7 +61,7 @@ Instead of manually creating and maintaining organization charts, users can prov
 
 ## 💡 Why I Built This
 
-I built this project to solve a common enterprise requirement: converting employee hierarchy data from Excel into a professional, interactive, and print-ready organization chart.
+I built this project to solve a common enterprise requirement: converting employee hierarchy data from Excel or CSV into a professional, interactive, and print-ready organization chart.
 
 The project was also an opportunity to apply modern frontend engineering practices to a real-world business workflow.
 
@@ -68,9 +69,10 @@ The main engineering goals were:
 
 - Build a scalable React and Next.js architecture
 - Create reusable and maintainable UI components
-- Process and validate Excel data on the client side
+- Process and validate Excel and CSV data on the client side
 - Manage complex multi-step application state
 - Visualize hierarchical employee relationships interactively
+- Match employee photos automatically using filenames
 - Generate high-resolution multi-page PDFs
 - Provide a responsive enterprise-style user experience
 - Maintain strong type safety with TypeScript
@@ -95,17 +97,44 @@ The main engineering goals were:
 - Drag-and-drop upload
 - Search uploaded photos
 - Replace existing photos automatically
+- Automatically match photos with employee records using filenames
+- Support filenames with spaces, underscores, and hyphens
+- Handle capitalization differences during photo matching
 - Detect employees with missing photos
 - Display photo coverage statistics
+- Display employee photos in the interactive organization chart and PDF
+
+### Automatic Photo Matching
+
+The application matches uploaded employee photos with employee records using normalized filenames.
+
+For example, an employee named **Alex Morgan** can have any of the following photo filenames:
+
+| Employee Name | Supported Photo Filenames |
+|---|---|
+| Alex Morgan | `Alex Morgan.jpg` |
+| Alex Morgan | `Alex_Morgan.jpg` |
+| Alex Morgan | `Alex-Morgan.jpg` |
+
+Filename matching handles capitalization differences and normalizes spaces, underscores, and hyphens.
+
+This makes bulk photo uploads easier without manually assigning every image to an employee.
 
 ---
 
-## 📊 Excel Import
+## 📊 Excel & CSV Import
 
-Supports:
+Supports the following formats:
 
 - `.xlsx`
 - `.xls`
+- `.csv`
+
+### Download Sample Employee Data
+
+New users can download sample employee data from the dashboard to understand the required file structure before importing their own employee records.
+
+**[Download Sample CSV](./public/sample-org-chart.csv)**
 
 ### Required Columns
 
@@ -118,12 +147,13 @@ Supports:
 
 ### Import Features
 
-- Excel file parsing
+- Excel and CSV file parsing
 - Data validation
 - Employee count
 - Error reporting
 - Instant data preview
 - Hierarchy relationship processing
+- Support for different employee data file formats
 
 ---
 
@@ -134,18 +164,13 @@ Built using React Flow.
 ### Features
 
 - Interactive hierarchy visualization
-- Zoom
-- Pan
+- Zoom and pan
 - Manager-to-employee relationships
 - Dynamic node rendering
+- Employee photos with initials fallback
+- Expand and collapse hierarchy branches
 - Live chart updates
 - Visual reporting structure
-- Company
-- Employee Photos
-- Excel
-- Preview
-- PDF
-- Wizard
 
 ---
 
@@ -168,7 +193,7 @@ The preview includes:
 
 Generate professional PDF reports with:
 
-- A4 Landscape format
+- A4 landscape format
 - High-resolution rendering
 - Print-friendly layout
 - Company branding
@@ -189,7 +214,7 @@ The application separates functionality into independent feature modules such as
 
 - Company
 - Employee Photos
-- Excel
+- Excel and CSV
 - Preview
 - PDF
 - Wizard
@@ -209,7 +234,7 @@ Company Information
         ↓
 Employee Photos
         ↓
-Excel Import
+Excel / CSV Import
         ↓
 Data Review
         ↓
@@ -220,6 +245,14 @@ PDF Preview
 PDF Export
 ```
 
+### Automatic Photo Matching
+
+A reusable name-normalization approach allows employee photos to be matched with employee records even when filenames use different separators or capitalization.
+
+### Client-Side Data Processing
+
+Excel and CSV files are parsed and validated before the employee hierarchy is generated.
+
 ---
 
 # 🏗️ Application Architecture
@@ -229,45 +262,46 @@ The application follows a feature-oriented frontend architecture designed to kee
 ### High-Level Data Flow
 
 ```text
-Excel File
-    │
-    ▼
+Excel / CSV File
+       │
+       ▼
 SheetJS Parsing
-    │
-    ▼
+       │
+       ▼
 Data Validation
-    │
-    ▼
+       │
+       ▼
 Zod Validation
-    │
-    ▼
+       │
+       ▼
 Application State
-    │
-    ▼
+       │
+       ▼
 Zustand
-    │
-    ├───────────────┐
-    ▼               ▼
+       │
+       ├───────────────┐
+       ▼               ▼
 React Components   Employee Data
-    │               │
-    ▼               ▼
+       │               │
+       ▼               ▼
 React Flow      Organization
 Visualization      Hierarchy
-    │
-    ▼
+       │
+       ▼
 PDF Preview
-    │
-    ▼
+       │
+       ▼
 html2canvas
-    │
-    ▼
+       │
+       ▼
 jsPDF
-    │
-    ▼
+       │
+       ▼
 Multi-Page PDF
 ```
 
 ---
+
 # 🔄 How It Works
 
 ## Step 1 — Company Information
@@ -290,18 +324,27 @@ Users can:
 - Replace existing photos
 - Search uploaded photos
 
-The application matches employee photos with employee records.
+The application automatically matches employee photos with employee records using normalized filenames.
+
+Supported naming conventions include:
+
+- `Alex Morgan.jpg`
+- `Alex_Morgan.jpg`
+- `Alex-Morgan.jpg`
 
 ---
 
-## Step 3 — Upload Excel File
+## Step 3 — Upload Excel or CSV File
 
-Users upload an Excel file containing employee hierarchy information.
+Users upload an Excel or CSV file containing employee hierarchy information.
 
 Supported formats:
 
 - `.xlsx`
 - `.xls`
+- `.csv`
+
+Users can also download the sample CSV file from the dashboard to understand the required data structure.
 
 ### Required Columns
 
@@ -312,7 +355,7 @@ Supported formats:
 | Reporting Name | Direct reporting manager |
 | Designation | Employee designation |
 
-The application parses and validates the Excel data before continuing to the next step.
+The application parses and validates the employee data before continuing to the next step.
 
 ---
 
@@ -340,6 +383,8 @@ Users can:
 - Pan
 - Review reporting relationships
 - Inspect the organization hierarchy
+- View employee photos
+- Expand and collapse hierarchy branches
 
 ---
 
@@ -389,7 +434,7 @@ These statistics provide users with a quick overview of the imported organizatio
 
 | Statistic | Description |
 |---|---|
-| Total Employees | Total employees imported from Excel |
+| Total Employees | Total employees imported from Excel or CSV |
 | Managers | Employees with one or more direct reports |
 | Departments | Department information derived from employee data |
 | Uploaded Photos | Successfully matched employee photos |
@@ -458,7 +503,6 @@ src/
 │   ├── pdf/
 │   └── wizard/
 │
-│
 ├── services/
 │
 ├── store/
@@ -497,10 +541,12 @@ The project includes several patterns commonly used in enterprise frontend appli
 - Reusable components
 - Persisted application state
 - Drag-and-drop uploads
-- Excel data processing
+- Excel and CSV data processing
 - Data validation
+- Automatic employee photo matching
 - Missing photo detection
 - Interactive organization chart
+- Expand and collapse hierarchy
 - PDF preview
 - Multi-page PDF generation
 - A4 landscape export
@@ -520,8 +566,9 @@ This project demonstrates practical experience with:
 - TypeScript
 - State management
 - Data validation
-- Excel data processing
+- Excel and CSV data processing
 - File handling
+- Image handling and matching
 - Interactive data visualization
 - PDF generation
 - Responsive UI development
@@ -570,6 +617,7 @@ http://localhost:3000
 ```
 
 ---
+
 # 🧪 Available Scripts
 
 ## Development
@@ -605,6 +653,7 @@ npm run lint
 ```
 
 ---
+
 # 🚧 Future Enhancements
 
 Potential improvements include:
@@ -620,6 +669,7 @@ Potential improvements include:
 - Advanced organization chart customization
 
 ---
+
 # 👨‍💻 Author
 
 ## Bhavik Gohil
@@ -646,6 +696,7 @@ React.js • Next.js • TypeScript • Enterprise Web Applications
 - LinkedIn: https://www.linkedin.com/in/bhavik-gohil-390b8bb1/
 
 ---
+
 # 📄 License
 
 This project is licensed under the MIT License.
